@@ -630,7 +630,7 @@ body.is-ready .mask-line:nth-child(2) .mask-inner { transition-delay: 0.1s; }
 }
 @media (min-width: 721px) {
   .hero__footer {
-    padding-right: 172px;
+    padding-right: 228px;
   }
 }
 body.is-ready .hero__footer { opacity: 1; transform: translateY(0); }
@@ -964,10 +964,8 @@ dialog.media-lightbox::backdrop {
 /* Floating Nocturne Ambient Audio Equalizer Pill */
 .audio-pill {
   display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  align-items: stretch;
   min-height: 42px;
-  padding: 0 15px 0 12px;
   border-radius: 999px;
   border: 1px solid rgba(205, 180, 255, 0.25);
   background: rgba(11, 8, 20, 0.84);
@@ -979,6 +977,7 @@ dialog.media-lightbox::backdrop {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 .audio-pill:hover {
@@ -987,6 +986,46 @@ dialog.media-lightbox::backdrop {
 }
 .audio-pill.is-playing {
   border-color: rgba(110, 242, 184, 0.45);
+}
+.audio-pill__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px 0 13px;
+  color: inherit;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.audio-pill__main:hover {
+  background: rgba(205, 180, 255, 0.08);
+}
+.audio-pill__divider {
+  width: 1px;
+  margin: 9px 0;
+  background: rgba(245, 240, 231, 0.16);
+  flex-shrink: 0;
+}
+.audio-pill__next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 42px;
+  padding: 0 11px 0 9px;
+  color: rgba(245, 240, 231, 0.72);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--expo);
+}
+.audio-pill__next:hover {
+  background: rgba(205, 180, 255, 0.12);
+  color: var(--violet-bright);
+}
+.audio-pill__next:active svg {
+  transform: translateX(2px);
+}
+.audio-pill__main:focus-visible,
+.audio-pill__next:focus-visible {
+  outline: 2px solid var(--violet-bright);
+  outline-offset: -3px;
 }
 .audio-pill__icon {
   display: inline-flex;
