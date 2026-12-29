@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting — Michael Tandeas</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var fullPath = l.pathname + l.search + l.hash;
+        if (fullPath && fullPath !== '/') {
+          l.replace('/?__spa=' + encodeURIComponent(fullPath));
+        } else {
+          l.replace('/');
+        }
+      })();
+    </script>
+  </head>
+  <body style="background:#07060b;color:#f5f0e7;font-family:system-ui,sans-serif;padding:2rem;">
+    <p>Redirecting to <a href="/" style="color:#cdb4ff;">michaeltandeas.me</a>…</p>
+  </body>
+</html>
