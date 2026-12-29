@@ -1,8 +1,75 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
+
+function scanProjectMedia(rootDir: string): Record<string, string[]> {
+  const baseDir = path.join(rootDir, 'public', 'images', 'projects');
+  const manifest: Record<string, string[]> = {};
+  if (!fs.existsSync(baseDir)) return manifest;
+
+  for (const entry of fs.readdirSync(baseDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const slugDir = path.join(baseDir, entry.name);
+    const files = fs
+      .readdirSync(slugDir, { withFileTypes: true })
+      .filter((f) => f.isFile() && IMAGE_EXTS.has(path.extname(f.name).toLowerCase()))
+      .map((f) => f.name)
+      .sort((a, b) => {
+        const aCover = /^cover\./i.test(a) ? 0 : 1;
+        const bCover = /^cover\./i.test(b) ? 0 : 1;
+        if (aCover !== bCover) return aCover - bCover;
+        return a.localeCompare(b);
+      });
+
+    if (files.length > 0) {
+      manifest[entry.name] = files.map(
+        (name) => `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(name)}`
+      );
+    }
+  }
+  return manifest;
+}
+
+function projectMediaPlugin(): Plugin {
+  const virtualId = 'virtual:project-media';
+  const resolvedId = '\0' + virtualId;
+  let rootDir = process.cwd();
+
+  return {
+    name: 'project-media-manifest',
+    configResolved(config) {
+      rootDir = config.root;
+    },
+    resolveId(id) {
+      if (id === virtualId) return resolvedId;
+    },
+    load(id) {
+      if (id === resolvedId) {
+        const data = scanProjectMedia(rootDir);
+        return `export const PROJECT_MEDIA = ${JSON.stringify(data)};`;
+      }
+    },
+    configureServer(server) {
+      const mediaRoot = path.join(rootDir, 'public', 'images', 'projects');
+      const invalidate = (filePath: string) => {
+        if (!filePath.startsWith(mediaRoot)) return;
+        const mod = server.moduleGraph.getModuleById(resolvedId);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+          server.ws.send({ type: 'full-reload' });
+        }
+      };
+      server.watcher.on('add', invalidate);
+      server.watcher.on('unlink', invalidate);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), projectMediaPlugin()],
   base: '/',
   build: {
     outDir: 'dist',
