@@ -1,55 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Michael Tandeas — Portfolio &amp; Indie Game Hub</title>
+    <meta name="color-scheme" content="dark light" />
+    <title>Michael Tandeas — Indie Games, Systems &amp; Portfolio</title>
     <meta
       name="description"
       content="Michael Tandeas (@AquaGecko) — Informatics student at UKRIDA, Google Student Ambassador Indonesia '26, computer & AI tinkerer, and hobbyist indie game maker."
     />
     <meta name="author" content="Michael Tandeas" />
-    <meta name="theme-color" content="#07060b" />
+    <meta name="theme-color" content="#09090e" />
     <link rel="canonical" href="https://michaeltandeas.me/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://michaeltandeas.me/" />
-    <meta property="og:title" content="Michael Tandeas — Portfolio &amp; Indie Game Hub" />
+    <meta property="og:title" content="Michael Tandeas — Indie Games, Systems &amp; Portfolio" />
     <meta
       property="og:description"
-      content="Informatics student, computer & AI tinkerer, and hobbyist indie game maker in Jakarta. Showcasing Sect Ascendant, What Was Forgotten, Momo, SnapBudget, and more."
+      content="Informatics student, computer & AI tinkerer, and hobbyist indie game maker in Jakarta. Play Sect Ascendant and What Was Forgotten, plus Momo, SnapBudget, and more."
     />
-    <meta property="og:image" content="https://michaeltandeas.me/profile.jpg" />
+    <meta property="og:image" content="https://michaeltandeas.me/images/projects/sect-ascendant/cover.webp" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://michaeltandeas.me/" />
-    <meta name="twitter:title" content="Michael Tandeas — Portfolio &amp; Indie Game Hub" />
+    <meta name="twitter:title" content="Michael Tandeas — Indie Games, Systems &amp; Portfolio" />
     <meta
       name="twitter:description"
       content="Informatics student, computer & AI tinkerer, and hobbyist indie game maker in Jakarta."
     />
-    <meta name="twitter:image" content="https://michaeltandeas.me/profile.jpg" />
+    <meta name="twitter:image" content="https://michaeltandeas.me/images/projects/sect-ascendant/cover.webp" />
 
-    <!-- Bespoke Obsidian + Violet SVG Favicon -->
+    <!-- Minimal Obsidian + Violet SVG Favicon -->
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307060b'/%3E%3Crect x='6' y='6' width='88' height='88' rx='17' fill='none' stroke='%23a77dff' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f5f0e7'%3EM%3C/text%3E%3Ccircle cx='78' cy='24' r='6' fill='%23a77dff'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090e'/%3E%3Crect x='6' y='6' width='88' height='88' rx='17' fill='none' stroke='%239b7bff' stroke-opacity='0.45' stroke-width='2.5'/%3E%3Ctext x='50' y='64' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='44' fill='%23f3f2f7'%3EM%3C/text%3E%3Ccircle cx='78' cy='24' r='6' fill='%239b7bff'/%3E%3C/svg%3E"
     />
 
-    <!-- Lean Fonts from DESIGN.md (8 weight slices) -->
+    <!-- Clean, restrained typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Restore deep paths redirected by GitHub Pages public/404.html before React mounts -->
+    <!-- Apply saved theme before first paint (zero FOUC) & restore GitHub Pages SPA path -->
     <script>
       (function () {
+        try {
+          var saved = localStorage.getItem('mt-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#09090e');
+        } catch (e) {}
+
         var params = new URLSearchParams(window.location.search);
         var spaPath = params.get('__spa');
         if (spaPath && spaPath.startsWith('/') && !spaPath.startsWith('//')) {

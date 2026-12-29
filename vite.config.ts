@@ -4,30 +4,53 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
+const VIDEO_EXTS = new Set(['.mp4', '.webm']);
 
-function scanProjectMedia(rootDir: string): Record<string, string[]> {
+interface ProjectMediaBundle {
+  images: string[];
+  video?: string;
+}
+
+function scanProjectMedia(rootDir: string): Record<string, ProjectMediaBundle> {
   const baseDir = path.join(rootDir, 'public', 'images', 'projects');
-  const manifest: Record<string, string[]> = {};
+  const manifest: Record<string, ProjectMediaBundle> = {};
   if (!fs.existsSync(baseDir)) return manifest;
 
   for (const entry of fs.readdirSync(baseDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const slugDir = path.join(baseDir, entry.name);
-    const files = fs
-      .readdirSync(slugDir, { withFileTypes: true })
-      .filter((f) => f.isFile() && IMAGE_EXTS.has(path.extname(f.name).toLowerCase()))
+    const entries = fs.readdirSync(slugDir, { withFileTypes: true }).filter((f) => f.isFile());
+
+    const images = entries
+      .filter((f) => IMAGE_EXTS.has(path.extname(f.name).toLowerCase()))
       .map((f) => f.name)
       .sort((a, b) => {
         const aCover = /^cover\./i.test(a) ? 0 : 1;
         const bCover = /^cover\./i.test(b) ? 0 : 1;
         if (aCover !== bCover) return aCover - bCover;
         return a.localeCompare(b);
+      })
+      .map((name) => `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(name)}`);
+
+    const videos = entries
+      .filter((f) => VIDEO_EXTS.has(path.extname(f.name).toLowerCase()))
+      .map((f) => f.name)
+      .sort((a, b) => {
+        const aMain = /^gameplay\./i.test(a) ? 0 : 1;
+        const bMain = /^gameplay\./i.test(b) ? 0 : 1;
+        if (aMain !== bMain) return aMain - bMain;
+        return a.localeCompare(b);
       });
 
-    if (files.length > 0) {
-      manifest[entry.name] = files.map(
-        (name) => `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(name)}`
-      );
+    if (images.length > 0 || videos.length > 0) {
+      manifest[entry.name] = {
+        images,
+        ...(videos[0]
+          ? {
+              video: `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(videos[0])}`,
+            }
+          : {}),
+      };
     }
   }
   return manifest;

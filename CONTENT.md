@@ -47,9 +47,9 @@
 - **Hardest problem & how I solved it:** Getting accurate offline Mandarin speech recognition and TTS working inside a mobile Godot 4 APK without cloud latency — integrated Sherpa-ONNX offline STT/TTS via a JNISingleton bridge with phonetic near-match grading and mic calibration.
 - **Tools:** Godot 4.8, Sherpa-ONNX (offline Mandarin STT/TTS), Python tooling, Android export
 - **Links:**
-  - Download (Android APK / Desktop via itch.io): `TODO`
-  - Devlog / Promo (YouTube / X / IG): `TODO`
-- **Screenshots / GIFs:** `TODO` (`public/images/projects/sect-ascendant/`)
+  - Direct Download (Android APK `v0.3.2`, 387 MB): `https://games.michaeltandeas.me/files/sect-ascendant/SectAscendant-v0.3.2-Android.apk`
+  - Devlog / Promo (itch.io / YouTube / X / IG): `TODO`
+- **Screenshots & Gameplay Clip:** Populated in `public/images/projects/sect-ascendant/` (`gameplay.mp4`, `cover.webp`, `01-courtyard.webp`, `02-boss-phase2.webp`, `03-realm-map.webp`, `04-codex-bestiary.webp`)
 
 ### 2. What Was Forgotten
 - **Slug:** `what-was-forgotten`
@@ -63,9 +63,10 @@
 - **Hardest problem & how I solved it:** `TODO` (optional — hide field when empty)
 - **Tools:** GameMaker Studio, 2D Pixel / Tile Art, Storyboarding, Puzzle Design, Android Export
 - **Links:**
-  - Download (Android APK / Desktop via itch.io): `TODO`
-  - Trailer / Promo (YouTube / X / IG): `TODO`
-- **Screenshots / GIFs:** `TODO` (`public/images/projects/what-was-forgotten/`)
+  - Direct Download (Windows `.zip` `v1.0`, 7.3 MB): `https://games.michaeltandeas.me/files/what-was-forgotten/WhatWasForgotten-v1.0-Windows.zip`
+  - Direct Download (Android APK `v1.0`, 20.6 MB): `https://games.michaeltandeas.me/files/what-was-forgotten/WhatWasForgotten-v1.0-Android.apk`
+  - Trailer / Promo (itch.io / YouTube / X / IG): `TODO`
+- **Screenshots & Gameplay Clip:** Populated in `public/images/projects/what-was-forgotten/` (`gameplay.mp4`, `cover.webp`, `01-night-park.webp`, `02-living-room.webp`, `03-night-street.webp`)
 
 ---
 

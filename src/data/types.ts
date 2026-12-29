@@ -9,6 +9,15 @@ export interface PromoChannels {
   instagram?: string | null;
 }
 
+export interface GameBuild {
+  label: string;
+  platform: string;
+  version: string;
+  size: string;
+  url: string;
+  primary?: boolean;
+}
+
 interface BaseProject {
   slug: string;
   index: string;
@@ -24,12 +33,13 @@ interface BaseProject {
   hardestProblem?: string;
   highlights?: string[];
   tools: string[];
-  galleryNote: string;
-  windowLabel: string;
   liveUrl?: string;
   liveLabel?: string;
+  builds?: GameBuild[];
+  buildNote?: string;
   promoChannels?: PromoChannels;
-  canvasTheme?: 'sect' | 'wwf';
+  mediaCaptions?: Record<string, string>;
+  aspectHint?: '16:9' | '4:3';
 }
 
 export type ShowcaseProject = BaseProject & SourceAccess;

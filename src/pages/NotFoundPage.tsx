@@ -3,28 +3,22 @@ import { Link } from '../lib/router';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <section
-      className="relative z-[12] flex min-h-[82vh] flex-col items-center justify-center bg-obsidian text-center text-bone"
-      style={{ padding: '120px var(--gutter) 80px' }}
-    >
-      <div
-        className="font-serif italic leading-none text-violet-bright"
-        style={{ fontSize: 'clamp(5rem, 16vw, 12rem)' }}
-      >
-        404
+    <section className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-20 text-center sm:px-6">
+      <div className="font-mono text-xs uppercase tracking-[0.12em] text-accent">
+        404 · Page Not Found
       </div>
-      <h1 className="m-0 mt-4 font-display text-2xl font-extrabold uppercase tracking-tight sm:text-4xl">
-        Page Not Found
+      <h1 className="m-0 mt-3 font-display text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">
+        Nothing here.
       </h1>
-      <p className="mt-3 max-w-[44ch] text-base leading-relaxed text-muted-dark">
-        That route doesn&apos;t exist on michaeltandeas.me — or the source repository is intentionally private.
+      <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-muted sm:text-base">
+        The link might be outdated, or the project lives in a private repository.
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
         <Link to="/" className="btn-primary">
           Back to Home →
         </Link>
-        <Link to="/cv" className="btn-ghost">
-          View /cv
+        <Link to="/cv" className="btn-secondary">
+          Read CV
         </Link>
       </div>
     </section>
