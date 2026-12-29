@@ -14,7 +14,7 @@ export const PROFILE = {
   gsaPostUrl: 'https://www.instagram.com/p/DeBLYa0k8Z6/',
   website: 'https://michaeltandeas.me',
   aboutParagraph:
-    "I'm an Informatics student in Jakarta who loves diving deep into whatever new idea catches my interest. I'm the type of person who enjoys piecing together what's already out there—combining available tools, engines, and AI—to shape something that's truly mine.",
+    "I'm an Informatics student in Jakarta who loves diving deep into whatever new idea catches my interest. I'm the type of person who enjoys piecing together what's already out there—combining available tools, engines, and AI—to shape something that's truly mine. Most of my free time goes into tinkering with computers and Linux setups, experimenting with AI workflows, and making indie games as a hobbyist.",
   aboutSecondary:
     'Most of my free time goes into tinkering with computers and Linux setups, experimenting with AI workflows, learning Mandarin, and making indie games as a hobbyist.',
 } as const;
@@ -24,7 +24,7 @@ export const NOW_ITEMS: NowItem[] = [
     kicker: 'NOW · 01',
     title: 'Sect Ascendant (v0.3.2)',
     detail:
-      'Active development on my Godot 4 cultivation RPG weaving daily offline Mandarin speech practice directly into gameplay.',
+      'Continuing active development on my Godot 4 cultivation RPG weaving daily offline Mandarin speech practice directly into gameplay.',
   },
   {
     kicker: 'NEXT · 02',
@@ -33,11 +33,19 @@ export const NOW_ITEMS: NowItem[] = [
   },
   {
     kicker: 'ALWAYS · 03',
-    title: 'Linux & Momo Home Server',
+    title: 'Linux & Momo Server',
     detail:
-      'Tinkering with CachyOS, an 8GB Debian home server, Cloudflare Tunnels, and personal AI tooling (Momo).',
+      'Always tinkering with CachyOS, an 8GB Debian home server, Cloudflare Tunnels, and personal AI tooling (Momo).',
   },
 ];
+
+export const STUDIO_CHANNELS = {
+  note: 'Dedicated indie game channels coming soon — studio identity currently prototyping.',
+  itch: null as string | null,
+  x: null as string | null,
+  youtube: null as string | null,
+  instagram: null as string | null,
+};
 
 export const INVOLVEMENT: InvolvementItem[] = [
   {

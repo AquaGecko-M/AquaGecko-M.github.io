@@ -1,19 +1,317 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Download, Lock } from 'lucide-react';
-import { CRAFT_GROUPS, EDUCATION, INVOLVEMENT, NOW_ITEMS, PROFILE } from '../data/profile';
+import React, { useEffect, useRef, useState } from 'react';
+import { Download } from 'lucide-react';
+import {
+  CRAFT_GROUPS,
+  EDUCATION,
+  INVOLVEMENT,
+  NOW_ITEMS,
+  PROFILE,
+  STUDIO_CHANNELS,
+} from '../data/profile';
 import { GAMES, SYSTEMS, getProjectCover } from '../data/projects';
 import type { ShowcaseProject } from '../data/types';
 import { Link } from '../lib/router';
-import { GameShowcaseStage } from '../components/GameShowcaseStage';
-import { GithubIcon, LinkedinIcon } from '../components/Icons';
+import { HeroWarpingMesh } from '../components/HeroWarpingMesh';
+import { GameMediaFrame } from '../components/GameMediaFrame';
+import { ScrambleText } from '../components/ScrambleText';
+import { SystemVisualStage } from '../components/SystemVisualStage';
+
+const MANIFESTO_SEGMENTS: Array<{ text: string; em?: boolean }> = [
+  { text: "I'm an Informatics student in Jakarta " },
+  { text: 'who loves diving deep into whatever ' },
+  { text: 'new idea catches my interest—' },
+  { text: 'combining ' },
+  { text: 'tools, engines, and AI ', em: true },
+  { text: "to shape something that's truly mine." },
+];
+
+const MARQUEE_ITEMS = [
+  'Sect Ascendant v0.3.2 · Playable',
+  'Offline Mandarin RPG',
+  'What Was Forgotten v1.0 · Playable',
+  'Momo AI Workstation',
+  'SnapBudget on Google Play',
+  "GSA Indonesia '26",
+];
 
 type GameTabKey = 'overview' | 'role' | 'detail';
 
+const SystemPreviewWindow: React.FC<{ project: ShowcaseProject }> = ({ project }) => {
+  const coverSrc = getProjectCover(project.slug);
+  const dotColor =
+    project.statusTone === 'live'
+      ? 'var(--mint)'
+      : project.statusTone === 'progress'
+        ? 'var(--violet-bright)'
+        : 'var(--muted-dark)';
+
+  return (
+    <div key={project.slug} className="stage-anim flex flex-col gap-5">
+      {/* Bespoke Obsidian Architectural Dossier Frame (Zero Fake Placeholders) */}
+      <div
+        className="relative flex flex-col overflow-hidden rounded-[14px] border border-violet-bright/20"
+        style={{
+          background:
+            'radial-gradient(ellipse 90% 80% at 85% 15%, rgba(124, 58, 237, 0.2), transparent 65%), linear-gradient(150deg, #140e24 0%, #09070f 100%)',
+        }}
+      >
+        <div
+          className="relative z-[3] flex items-center justify-between gap-2 border-b px-4 py-2.5 font-mono text-[11px] text-muted-dark"
+          style={{
+            borderColor: 'var(--line-dark)',
+            background: 'rgba(7, 6, 11, 0.72)',
+          }}
+        >
+          <span className="truncate">{project.windowLabel}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-bone/15 bg-obsidian/80 px-2.5 py-0.5 text-[10px] text-bone">
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: dotColor }}
+              aria-hidden="true"
+            />
+            <span>{project.status}</span>
+          </span>
+        </div>
+
+        {coverSrc ? (
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#07060b]">
+            <img
+              src={coverSrc}
+              alt={`${project.title} sanitized UI screenshot`}
+              width={1280}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : (
+          <div className="spec-grid-bg relative flex flex-col justify-between gap-3">
+            <div className="aspect-[16/9] w-full">
+              <SystemVisualStage project={project} />
+            </div>
+
+            {project.systemSpecs && project.systemSpecs.length > 0 && (
+              <dl className="m-0 divide-y divide-bone/10 border-t border-bone/12 bg-obsidian/70 px-4 py-1 backdrop-blur-sm">
+                {project.systemSpecs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                  >
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-dark">
+                      {spec.label}
+                    </dt>
+                    <dd className="m-0 font-mono text-[11px] text-bone sm:text-right">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        )}
+      </div>
+
+      <p className="m-0 text-[15px] leading-[1.64] text-bone/85">{project.oneLiner}</p>
+
+      {(project.hardestProblem || project.highlights?.[0]) && (
+        <p className="m-0 border-l-2 border-violet pl-3.5 text-sm leading-[1.58] text-muted-dark">
+          {project.hardestProblem
+            ? `Hardest problem: ${project.hardestProblem}`
+            : project.highlights?.[0]}
+        </p>
+      )}
+
+      <div className="font-mono text-xs leading-relaxed text-muted-dark">
+        {project.tools.join(' · ')}
+      </div>
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+        style={{ borderColor: 'var(--line-dark)' }}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              {project.liveLabel ?? 'Visit Live'} ↗
+            </a>
+          ) : null}
+          <Link
+            to={`/projects/${project.slug}`}
+            className={project.liveUrl ? 'btn-ghost' : 'btn-primary'}
+          >
+            Case Study →
+          </Link>
+        </div>
+
+        <span className="font-mono text-xs text-muted-dark">
+          {project.visibility === 'private' ? 'Private Source' : 'Open Source'}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 export const HomePage: React.FC = () => {
+  const heroStickyRef = useRef<HTMLElement>(null);
+  const heroGlowRef = useRef<HTMLDivElement>(null);
+  const risingSheetRef = useRef<HTMLDivElement>(null);
+  const krLeftRef = useRef<HTMLSpanElement>(null);
+  const krRightRef = useRef<HTMLSpanElement>(null);
+  const portraitRef = useRef<HTMLElement>(null);
+  const manifestoRef = useRef<HTMLParagraphElement>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const scrollVelRef = useRef(0);
+
+  const [litWords, setLitWords] = useState<number>(MANIFESTO_SEGMENTS.length);
   const [gameTabs, setGameTabs] = useState<Record<string, GameTabKey>>({
     'sect-ascendant': 'overview',
     'what-was-forgotten': 'overview',
   });
+  const [activeSystemIdx, setActiveSystemIdx] = useState(0);
+
+  // Scroll choreography: hero recede, rising sheet corners, opposing kinetic rail, scroll-lit manifesto, portrait parallax
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastY = window.scrollY;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      scrollVelRef.current = Math.min(24, Math.max(-24, (y - lastY) * 0.45));
+      lastY = y;
+
+      if (reduced) {
+        setLitWords(MANIFESTO_SEGMENTS.length);
+        return;
+      }
+
+      const vh = window.innerHeight;
+      const hp = Math.min(1, Math.max(0, y / (vh * 0.95)));
+
+      if (heroStickyRef.current) {
+        heroStickyRef.current.style.transform = `scale(${(1 - hp * 0.065).toFixed(4)})`;
+        heroStickyRef.current.style.opacity = `${(1 - hp * 0.6).toFixed(3)}`;
+      }
+      if (risingSheetRef.current) {
+        const rad = Math.max(0, Math.round(38 * (1 - Math.min(1, y / (vh * 0.72)))));
+        risingSheetRef.current.style.borderTopLeftRadius = `${rad}px`;
+        risingSheetRef.current.style.borderTopRightRadius = `${rad}px`;
+
+        const sr = risingSheetRef.current.getBoundingClientRect();
+        const railP = Math.max(-1, Math.min(1, (sr.top - vh * 0.35) / vh));
+        if (krLeftRef.current) {
+          krLeftRef.current.style.transform = `translate3d(${(railP * -42).toFixed(1)}px, 0, 0)`;
+        }
+        if (krRightRef.current) {
+          krRightRef.current.style.transform = `translate3d(${(railP * 42).toFixed(1)}px, 0, 0)`;
+        }
+      }
+
+      if (manifestoRef.current) {
+        const mr = manifestoRef.current.getBoundingClientRect();
+        const mp = Math.min(1, Math.max(0, (vh * 0.92 - mr.top) / (vh * 0.48)));
+        setLitWords(Math.max(2, Math.ceil(mp * MANIFESTO_SEGMENTS.length)));
+      }
+
+      if (portraitRef.current && window.innerWidth > 900) {
+        const pr = portraitRef.current.getBoundingClientRect();
+        const offset = (pr.top + pr.height * 0.5 - vh * 0.5) * -0.055;
+        portraitRef.current.style.transform = `translate3d(0, ${Math.max(
+          -28,
+          Math.min(28, offset)
+        ).toFixed(1)}px, 0)`;
+      } else if (portraitRef.current) {
+        portraitRef.current.style.transform = 'none';
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Velocity-reactive marquee loop
+  useEffect(() => {
+    const track = marqueeTrackRef.current;
+    if (!track) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let pos = 0;
+    let paused = false;
+    let rafId = 0;
+
+    const parent = track.parentElement;
+    const onEnter = () => {
+      paused = true;
+    };
+    const onLeave = () => {
+      paused = false;
+    };
+    parent?.addEventListener('mouseenter', onEnter);
+    parent?.addEventListener('mouseleave', onLeave);
+
+    const step = () => {
+      const half = track.scrollWidth / 2;
+      if (!paused && half > 0) {
+        pos -= 0.72 + Math.abs(scrollVelRef.current) * 0.16;
+        if (pos <= -half) pos += half;
+        track.style.transform = `translate3d(${pos}px, 0, 0)`;
+      }
+      scrollVelRef.current *= 0.92;
+      rafId = window.requestAnimationFrame(step);
+    };
+    rafId = window.requestAnimationFrame(step);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      parent?.removeEventListener('mouseenter', onEnter);
+      parent?.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
+
+  // IntersectionObserver for masked line reveals & expanding leader lines
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-reveal]');
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add('is-inview');
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -20px 0px' }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+
+  const handleSurfaceLight = (
+    e: React.PointerEvent<HTMLElement>,
+    varX: string,
+    varY: string
+  ) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty(varX, `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty(varY, `${e.clientY - r.top}px`);
+  };
+
+  const handleHeroLight = (e: React.PointerEvent<HTMLElement>) => {
+    if (!heroGlowRef.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    heroGlowRef.current.style.setProperty('--hx', `${e.clientX - r.left}px`);
+    heroGlowRef.current.style.setProperty('--hy', `${e.clientY - r.top}px`);
+  };
+
+  const renderKineticWord = (word: string) =>
+    word.split('').map((ch, idx) => (
+      <span key={`${word}-${idx}`} className="k-char">
+        {ch}
+      </span>
+    ));
 
   const getGameTabCopy = (game: ShowcaseProject, tab: GameTabKey) => {
     if (tab === 'role') return game.myPart ?? game.oneLiner;
@@ -21,508 +319,508 @@ export const HomePage: React.FC = () => {
     return game.oneLiner;
   };
 
+  const activeSystem = SYSTEMS[activeSystemIdx] ?? SYSTEMS[0];
+
   return (
     <>
-      {/* ============================================================
-          HERO — CLEAN ARCHITECTURAL PRECISION (ZERO GIMMICKS)
-         ============================================================ */}
-      <section className="relative overflow-x-clip border-b border-line px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
-        <div
-          className="hero-grid-bg pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
+      {/* CHAPTER 01: STICKY INTERACTIVE WARPING-MESH HERO */}
+      <div className="hero-track" id="top">
+        <section
+          ref={heroStickyRef}
+          className="hero"
+          onPointerMove={handleHeroLight}
+          aria-label="Introduction"
+        >
+          <div ref={heroGlowRef} className="hero__glow" aria-hidden="true" />
+          <HeroWarpingMesh hostRef={heroStickyRef} />
 
-        <div className="relative mx-auto max-w-[1120px]">
-          <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 whitespace-nowrap text-fg">
-              <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden="true" />
-              <span>@{PROFILE.handle} · {PROFILE.location}</span>
-            </span>
-            <span className="rounded-full border border-line bg-surface px-3 py-1 whitespace-nowrap">
-              UKRIDA Informatics
-            </span>
-            <span className="rounded-full border border-line bg-surface px-3 py-1 whitespace-nowrap">
-              GSA Indonesia &apos;26
-            </span>
-          </div>
-
-          <h1
-            className="m-0 max-w-[20ch] font-display font-extrabold tracking-[-0.035em] text-fg"
-            style={{ fontSize: 'clamp(2.2rem, 5.4vw, 4.35rem)', lineHeight: 1.04 }}
-          >
-            {PROFILE.name}.{' '}
-            <span className="text-muted">
-              Indie game maker, Linux tinkerer &amp; AI builder.
-            </span>
-          </h1>
-
-          <p className="mt-5 max-w-[60ch] text-base leading-[1.65] text-muted sm:text-lg">
-            {PROFILE.headline} I piece together engines, home servers, and AI tools to ship playable
-            games and self-hosted software.
-          </p>
-
-          {/* Ethiack-inspired split tactile CTA + quiet links */}
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/#games"
-              className="group inline-flex min-h-[44px] items-center overflow-hidden rounded-[10px] border border-line-strong bg-surface text-sm font-semibold text-fg transition-colors hover:border-accent"
-            >
-              <span className="px-4 py-2.5">Play My Games</span>
-              <span
-                className="flex h-[44px] w-[42px] items-center justify-center bg-accent text-[#09090e] transition-colors group-hover:brightness-110"
-                style={{ color: 'var(--accent-ink)' }}
-                aria-hidden="true"
-              >
-                <ArrowDown className="h-4 w-4" />
+          <div className="hero__inner">
+            <div className="hero__eyebrow">
+              <span>
+                @{PROFILE.handle} · {PROFILE.location}
               </span>
-            </Link>
+              <span className="hi">Google Student Ambassador &apos;26 · UKRIDA Informatics</span>
+            </div>
 
-            <Link to="/cv" className="btn-secondary">
-              <span>Read &amp; Print CV</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <h1 className="hero__title" aria-label={PROFILE.name}>
+              <span className="mask-line">
+                <span className="mask-inner">{renderKineticWord(PROFILE.firstName)}</span>
+              </span>
+              <span className="mask-line">
+                <span className="mask-inner">{renderKineticWord(PROFILE.lastName)}</span>
+              </span>
+            </h1>
+          </div>
 
-            <div className="flex items-center gap-1.5 pl-1">
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-fg"
-              >
-                <GithubIcon className="h-4 w-4" />
-              </a>
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-fg"
-              >
-                <LinkedinIcon className="h-4 w-4" />
-              </a>
+          <div className="hero__footer">
+            <p className="hero__desc">{PROFILE.headline}</p>
+
+            <div className="hero__right">
+              <Link to="/#games" className="hero__now">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: 'var(--mint)' }}
+                  aria-hidden="true"
+                />
+                <span>
+                  Playable Now: <b>2 Indie Games</b>
+                </span>
+                <span className="tag">Download ↓</span>
+              </Link>
+
+              <Link to="/#about" className="scroll-cue">
+                <ScrambleText text="Scroll" />
+                <span className="scroll-cue__arrows" aria-hidden="true">
+                  <svg viewBox="0 0 14 16" fill="none">
+                    <path
+                      d="M7 1v13M2 9.5 7 14.5l5-5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                  </svg>
+                  <svg viewBox="0 0 14 16" fill="none">
+                    <path
+                      d="M7 1v13M2 9.5 7 14.5l5-5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                    />
+                  </svg>
+                </span>
+              </Link>
             </div>
           </div>
+        </section>
+      </div>
 
-          {/* Instant Visual Strip: Two Shipped Playable Games */}
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-2">
-            {GAMES.map((game, idx) => {
-              const cover = getProjectCover(game.slug);
-              const primaryBuild = game.builds?.[0];
-              return (
-                <Link
-                  key={game.slug}
-                  to={`/#game-${game.slug}`}
-                  className="surface-card group flex items-center gap-4 rounded-2xl p-3 sm:p-3.5"
-                >
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-line bg-[#07070b] sm:h-24 sm:w-36">
-                    {cover && (
-                      <img
-                        src={cover}
-                        alt={`${game.title} gameplay preview`}
-                        width={320}
-                        height={200}
-                        fetchPriority={idx === 0 ? 'high' : undefined}
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 font-mono text-[11px] text-muted">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-live" aria-hidden="true" />
-                      <span>{game.status}</span>
-                    </div>
-                    <div className="mt-0.5 font-display text-base font-bold leading-snug text-fg transition-colors group-hover:text-accent sm:mt-1 sm:text-lg">
-                      {game.title}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-muted sm:mt-1 sm:text-xs">
-                      {primaryBuild
-                        ? `${primaryBuild.platform} · ${primaryBuild.size}${
-                            game.builds && game.builds.length > 1
-                              ? ` + ${game.builds.length - 1} more`
-                              : ''
-                          }`
-                        : game.platforms}
-                    </div>
-                  </div>
-
-                  <ArrowRight
-                    className="mr-1 h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
-                    aria-hidden="true"
-                  />
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          SECTION 01 — INDIE GAMES (REAL GAMEPLAY + DIRECT BUILDS)
-         ============================================================ */}
-      <section id="games" className="scroll-mt-24 border-b border-line px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-[1120px]">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
-            <div>
-              <p className="m-0 font-mono text-xs uppercase tracking-[0.08em] text-accent">
-                01 / Indie Games
-              </p>
-              <h2 className="m-0 mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-fg sm:text-4xl">
-                Built &amp; Playable
-              </h2>
-            </div>
-            <p className="m-0 max-w-[44ch] text-sm leading-relaxed text-muted sm:text-right">
-              Real in-engine gameplay captures and direct playable builds hosted on my Debian home
-              server. Source repositories remain private.
-            </p>
-          </div>
-
-          <div className="space-y-8 sm:space-y-10">
-            {GAMES.map((game) => {
-              const currentTab = gameTabs[game.slug] ?? 'overview';
-              const detailLabel = game.hardestProblem ? 'Hardest Problem' : 'Why I Made It';
-
-              return (
-                <article
-                  key={game.slug}
-                  id={`game-${game.slug}`}
-                  className="surface-card scroll-mt-24 rounded-2xl p-4 sm:p-6 lg:p-7"
-                >
-                  <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-9">
-                    {/* Left: Interactive Real Media & Gameplay Stage */}
-                    <div className="lg:col-span-7">
-                      <GameShowcaseStage project={game} />
-                    </div>
-
-                    {/* Right: Details, Tabs & Direct Game Downloads */}
-                    <div className="flex flex-col lg:col-span-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                        <span className="text-accent">
-                          {game.index} · {game.category}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-fg">
-                          <span className="h-1.5 w-1.5 rounded-full bg-live" aria-hidden="true" />
-                          <span>{game.status}</span>
-                        </span>
-                      </div>
-
-                      <h3 className="m-0 mt-3 font-display text-2xl font-extrabold tracking-[-0.025em] text-fg sm:text-3xl">
-                        {game.title}
-                      </h3>
-
-                      {/* Segmented Detail Tabs */}
-                      <div
-                        className="mt-5 inline-flex w-fit rounded-xl border border-line bg-surface-2 p-1"
-                        role="tablist"
-                        aria-label={`${game.title} details`}
-                      >
-                        {(
-                          [
-                            ['overview', 'Overview'],
-                            ['role', 'My Part'],
-                            ['detail', detailLabel],
-                          ] as const
-                        ).map(([key, label]) => {
-                          const selected = currentTab === key;
-                          return (
-                            <button
-                              key={key}
-                              type="button"
-                              role="tab"
-                              aria-selected={selected}
-                              onClick={() =>
-                                setGameTabs((prev) => ({ ...prev, [game.slug]: key }))
-                              }
-                              className={`min-h-[34px] whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] transition-colors sm:px-3 sm:text-xs ${
-                                selected
-                                  ? 'bg-surface text-fg shadow-sm'
-                                  : 'text-muted hover:text-fg'
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <p className="m-0 mt-4 min-h-[88px] text-[15px] leading-[1.68] text-muted">
-                        {getGameTabCopy(game, currentTab)}
-                      </p>
-
-                      {/* Tools */}
-                      <ul className="m-0 mt-5 flex list-none flex-wrap gap-1.5 p-0">
-                        {game.tools.map((tool) => (
-                          <li
-                            key={tool}
-                            className="rounded-md border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted"
-                          >
-                            {tool}
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Real Download Builds */}
-                      {game.builds && game.builds.length > 0 && (
-                        <div className="mt-6 border-t border-line pt-5">
-                          <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-                            <span>Direct Download</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Lock className="h-3 w-3" aria-hidden="true" />
-                              Private Source
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2.5">
-                            {game.builds.map((b) => (
-                              <a
-                                key={b.url}
-                                href={b.url}
-                                download
-                                className={b.primary ? 'btn-accent flex-1 sm:flex-none' : 'btn-secondary flex-1 sm:flex-none'}
-                              >
-                                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                <span>{b.label}</span>
-                                <span className="font-mono text-[11px] opacity-80">
-                                  ({b.size})
-                                </span>
-                              </a>
-                            ))}
-                          </div>
-
-                          {game.buildNote && (
-                            <p className="m-0 mt-3 text-xs leading-relaxed text-muted-2">
-                              {game.buildNote}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="mt-5 flex flex-col gap-1.5 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-                        <Link
-                          to={`/projects/${game.slug}`}
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
-                        >
-                          <span>Full Showcase &amp; Gallery</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                        <span className="font-mono text-[11px] text-muted-2">{game.platforms}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          SECTION 02 — SELECTED SYSTEMS & ENGINEERING (CLEAN BENTO)
-         ============================================================ */}
-      <section id="projects" className="scroll-mt-24 border-b border-line px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-[1120px]">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 sm:flex-row sm:items-end">
-            <div>
-              <p className="m-0 font-mono text-xs uppercase tracking-[0.08em] text-accent">
-                02 / Systems &amp; Software
-              </p>
-              <h2 className="m-0 mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-fg sm:text-4xl">
-                Selected Engineering
-              </h2>
-            </div>
-            <p className="m-0 max-w-[44ch] text-sm leading-relaxed text-muted sm:text-right">
-              Home-server AI tooling, published Android apps, hackathon finalists, and full-stack
-              web platforms.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
-            {SYSTEMS.map((proj) => (
-              <article
-                key={proj.slug}
-                className="surface-card flex flex-col justify-between rounded-2xl p-6"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                    <span className="text-muted">
-                      {proj.index} · {proj.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] text-fg">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          proj.statusTone === 'live'
-                            ? 'bg-live'
-                            : proj.statusTone === 'progress'
-                              ? 'bg-accent'
-                              : 'bg-muted-2'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{proj.status}</span>
-                    </span>
-                  </div>
-
-                  <h3 className="m-0 mt-3 font-display text-xl font-bold tracking-[-0.02em] text-fg sm:text-2xl">
-                    {proj.title}
-                  </h3>
-
-                  <p className="m-0 mt-2.5 text-sm leading-[1.68] text-muted">{proj.oneLiner}</p>
-
-                  {(proj.hardestProblem || proj.highlights?.[0]) && (
-                    <p className="m-0 mt-4 border-l-2 border-accent/60 pl-3 text-xs leading-relaxed text-muted-2">
-                      {proj.hardestProblem
-                        ? `Key challenge: ${proj.hardestProblem}`
-                        : proj.highlights?.[0]}
-                    </p>
-                  )}
-
-                  <ul className="m-0 mt-5 flex list-none flex-wrap gap-1.5 p-0">
-                    {proj.tools.map((tool) => (
-                      <li
-                        key={tool}
-                        className="rounded-md border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] text-muted"
-                      >
-                        {tool}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {proj.liveUrl && (
-                      <a
-                        href={proj.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
-                        style={{ color: 'var(--accent-ink)' }}
-                      >
-                        <span>{proj.liveLabel ?? 'Open Live'}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    )}
-
-                    <Link
-                      to={`/projects/${proj.slug}`}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-medium text-fg transition-colors hover:text-accent"
-                    >
-                      <span>Case Study</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-2">
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                    <span>Private Source</span>
-                  </span>
-                </div>
-              </article>
+      {/* RISING WARM STONE SHEET (GLIDES OVER HERO) */}
+      <div ref={risingSheetRef} className="rising-sheet">
+        <div className="marquee-band" aria-hidden="true">
+          <div ref={marqueeTrackRef} className="marquee-track">
+            {[0, 1, 2, 3].map((dup) => (
+              <div key={dup} className="marquee-item">
+                {MARQUEE_ITEMS.map((item) => (
+                  <React.Fragment key={`${dup}-${item}`}>
+                    <span>{item}</span>
+                    <span className="marquee-sep">✦</span>
+                  </React.Fragment>
+                ))}
+              </div>
             ))}
           </div>
         </div>
+
+        {/* CHAPTER 02: REACTIVE WARM STONE ABOUT */}
+        <div
+          className="stone-surface"
+          onPointerMove={(e) => handleSurfaceLight(e, '--sx', '--sy')}
+        >
+          <section id="about" className="stone-chapter scroll-mt-16">
+            <div className="kinetic-rail" aria-hidden="true">
+              <span ref={krLeftRef}>BUILD · TINKER</span>
+              <span ref={krRightRef}>PLAY · SHIP</span>
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-5">
+                <h2 className="chapter-label m-0 font-normal">01 — About</h2>
+                <figure ref={portraitRef} className="portrait-wrap">
+                  <div className="portrait-wrap__media">
+                    <picture>
+                      <source srcSet="/profile.webp" type="image/webp" />
+                      <img
+                        src="/profile.jpg"
+                        alt="Michael Tandeas in Jakarta"
+                        width={768}
+                        height={1024}
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          objectPosition: 'center 22%',
+                          transform: 'scale(1.08)',
+                        }}
+                      />
+                    </picture>
+                    <div className="portrait-wrap__scrim" />
+                    <figcaption className="portrait-wrap__tag">
+                      <span>{PROFILE.name}</span>
+                      <span>
+                        @{PROFILE.handle} · Jakarta
+                      </span>
+                    </figcaption>
+                  </div>
+                </figure>
+              </div>
+
+              <div className="lg:col-span-7">
+                <p
+                  ref={manifestoRef}
+                  className="m-0 max-w-[27ch] font-normal leading-[1.24] tracking-[-0.025em]"
+                  style={{ fontSize: 'clamp(1.5rem, 2.9vw, 2.75rem)' }}
+                >
+                  {MANIFESTO_SEGMENTS.map((seg, idx) => (
+                    <span
+                      key={idx}
+                      className={`scroll-word ${seg.em ? 'is-em' : ''} ${
+                        idx < litWords ? 'is-lit' : ''
+                      }`}
+                    >
+                      {seg.text}
+                    </span>
+                  ))}
+                </p>
+
+                <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.65] text-muted-stone">
+                  {PROFILE.aboutSecondary}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link to="/cv" className="btn-dark-on-stone">
+                    Read &amp; Print CV →
+                  </Link>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-4 py-2 font-mono text-xs text-ink transition-colors hover:border-violet-deep hover:text-violet-deep"
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-4 py-2 font-mono text-xs text-ink transition-colors hover:border-violet-deep hover:text-violet-deep"
+                  >
+                    LinkedIn ↗
+                  </a>
+                </div>
+
+                <div
+                  className="mt-12 grid grid-cols-1 gap-5 border-t pt-7 md:grid-cols-3"
+                  style={{ borderColor: 'var(--line-stone)' }}
+                >
+                  {NOW_ITEMS.map((item) => (
+                    <div
+                      key={item.kicker}
+                      className="rounded-xl p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:bg-violet-deep/5"
+                    >
+                      <div className="mb-2 font-mono text-xs text-violet-deep">
+                        {item.kicker}
+                      </div>
+                      <h3 className="m-0 mb-1.5 text-base font-semibold text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="m-0 text-sm leading-[1.54] text-muted-stone">
+                        {item.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* CHAPTER 03: SMOKED PLUM INDIE GAME THEATER */}
+      <section
+        id="games"
+        className="games-chapter scroll-mt-16"
+        onPointerMove={(e) => handleSurfaceLight(e, '--gx', '--gy')}
+      >
+        <div
+          className="mb-14 flex flex-wrap items-end justify-between gap-6 border-b pb-10 sm:mb-20 sm:pb-14"
+          style={{ borderColor: 'var(--line-dark)' }}
+          data-reveal
+        >
+          <h2
+            className="m-0 font-display font-extrabold uppercase leading-[0.89] tracking-[-0.042em]"
+            style={{ fontSize: 'clamp(2.5rem, 7vw, 6.4rem)' }}
+          >
+            <span className="rv">
+              <span className="rv-i">Indie</span>
+            </span>
+            <span className="rv">
+              <span className="rv-i" style={{ transitionDelay: '80ms' }}>
+                Games
+              </span>
+            </span>
+          </h2>
+          <div className="max-w-[38ch] font-mono text-xs leading-[1.65] text-muted-dark sm:text-right">
+            Real in-engine gameplay &amp; playable builds.
+            <br />
+            Direct downloads hosted on games.michaeltandeas.me · Private source
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-16 sm:gap-24">
+          {GAMES.map((game, idx) => {
+            const currentTab = gameTabs[game.slug] ?? 'overview';
+            const isReversed = idx % 2 === 1;
+            const detailLabel = game.hardestProblem ? 'Hardest Problem' : 'Why I Made It';
+
+            return (
+              <article
+                key={game.slug}
+                className={`grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14 ${
+                  idx < GAMES.length - 1 ? 'border-b pb-16 sm:pb-24' : ''
+                }`}
+                style={{ borderColor: 'var(--line-dark)' }}
+              >
+                <div
+                  className={`lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}
+                >
+                  <GameMediaFrame project={game} priority={idx === 0} />
+                </div>
+
+                <div
+                  className={`lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
+                >
+                  <div className="mb-3.5 font-mono text-xs uppercase tracking-[0.07em] text-violet-bright">
+                    Game {game.index} // {game.category.replace('Indie Game · ', '')}
+                  </div>
+                  <h3
+                    className="m-0 mb-5 font-display font-bold leading-[0.98] tracking-[-0.03em]"
+                    style={{ fontSize: 'clamp(1.9rem, 3.6vw, 3.2rem)' }}
+                  >
+                    {game.title}
+                  </h3>
+
+                  <div
+                    className="mb-5 flex flex-wrap gap-x-4 gap-y-1 border-b sm:inline-flex sm:gap-6"
+                    style={{ borderColor: 'var(--line-dark)' }}
+                    role="tablist"
+                    aria-label={`${game.title} details`}
+                  >
+                    {(
+                      [
+                        ['overview', 'Overview'],
+                        ['role', 'My Part'],
+                        ['detail', detailLabel],
+                      ] as const
+                    ).map(([key, label]) => {
+                      const selected = currentTab === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={selected}
+                          onClick={() =>
+                            setGameTabs((prev) => ({ ...prev, [game.slug]: key }))
+                          }
+                          className={`relative min-h-[44px] whitespace-nowrap pb-2.5 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors sm:text-xs ${
+                            selected ? 'text-bone' : 'text-muted-dark hover:text-bone'
+                          }`}
+                        >
+                          {label}
+                          {selected && (
+                            <span className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-violet-bright" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p
+                    key={`${game.slug}-${currentTab}`}
+                    className="stage-anim m-0 mb-6 min-h-[96px] text-base leading-[1.65] text-bone/85"
+                  >
+                    {getGameTabCopy(game, currentTab)}
+                  </p>
+
+                  <div
+                    className="mb-6 flex flex-wrap gap-x-3.5 gap-y-1.5 border-y py-4 font-mono text-xs text-muted-dark"
+                    style={{ borderColor: 'var(--line-dark)' }}
+                  >
+                    {game.tools.map((tool, tIdx) => (
+                      <React.Fragment key={tool}>
+                        <span>{tool}</span>
+                        {tIdx < game.tools.length - 1 && <span aria-hidden="true">·</span>}
+                      </React.Fragment>
+                    ))}
+                  </div>
+
+                  {/* Direct Playable Builds + Showcase Link */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    {game.builds?.map((b) => (
+                      <a
+                        key={b.url}
+                        href={b.url}
+                        download
+                        className={b.primary ? 'btn-primary' : 'btn-ghost'}
+                      >
+                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{b.label}</span>
+                        <span className="font-mono text-[11px] opacity-75">({b.size})</span>
+                      </a>
+                    ))}
+
+                    <Link to={`/projects/${game.slug}`} className="btn-ghost">
+                      Full Showcase →
+                    </Link>
+                  </div>
+
+                  {game.buildNote && (
+                    <p className="m-0 mt-3.5 font-mono text-[11px] leading-relaxed text-muted-dark">
+                      {game.buildNote}
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div
+          className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t pt-6 font-mono text-xs text-muted-dark sm:mt-24"
+          style={{ borderColor: 'var(--line-dark)' }}
+        >
+          <span>{STUDIO_CHANNELS.note}</span>
+          <span>Direct Builds Live · itch.io &amp; Devlog Socials Next</span>
+        </div>
       </section>
 
-      {/* ============================================================
-          SECTION 03 — ABOUT, NOW, RECOGNITION & HONEST CRAFT
-         ============================================================ */}
-      <section id="about" className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-[1120px]">
-          <p className="m-0 font-mono text-xs uppercase tracking-[0.08em] text-accent">
-            03 / About &amp; Background
-          </p>
+      {/* CHAPTER 04: KINETIC SELECTED SYSTEMS INDEX */}
+      <section
+        id="work"
+        className="work-chapter scroll-mt-16"
+        onPointerMove={(e) => handleSurfaceLight(e, '--wx', '--wy')}
+      >
+        <div
+          className="mb-14 flex flex-wrap items-end justify-between gap-6 border-b pb-10 sm:mb-20 sm:pb-14"
+          style={{ borderColor: 'var(--line-dark)' }}
+          data-reveal
+        >
+          <h2
+            className="m-0 font-display font-extrabold uppercase leading-[0.89] tracking-[-0.042em]"
+            style={{ fontSize: 'clamp(2.5rem, 7vw, 6.4rem)' }}
+          >
+            <span className="rv">
+              <span className="rv-i">Selected</span>
+            </span>
+            <span className="rv">
+              <span className="rv-i" style={{ transitionDelay: '80ms' }}>
+                Systems
+              </span>
+            </span>
+          </h2>
+          <div className="max-w-[36ch] font-mono text-xs leading-[1.65] text-muted-dark sm:text-right">
+            Hover or tap any row to inspect.
+            <br />
+            Live apps &amp; case studies only — zero private 404 GitHub links.
+          </div>
+        </div>
 
-          <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Tightly-framed Portrait Card */}
-            <div className="lg:col-span-4">
-              <figure className="surface-card m-0 overflow-hidden rounded-2xl p-2.5">
-                <div className="relative aspect-[4/4.6] overflow-hidden rounded-xl bg-surface-2">
-                  <picture>
-                    <source srcSet="/profile.webp" type="image/webp" />
-                    <img
-                      src="/profile.jpg"
-                      alt="Michael Tandeas in Jakarta"
-                      width={768}
-                      height={1024}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full scale-[1.08] object-cover object-[50%_22%] brightness-[0.94] contrast-[1.04] saturate-[0.96]"
-                    />
-                  </picture>
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse 90% 85% at 50% 42%, transparent 55%, rgba(9, 9, 14, 0.32) 100%)',
-                    }}
-                    aria-hidden="true"
-                  />
-                </div>
-                <figcaption className="flex items-center justify-between px-2 pt-3 pb-1 font-mono text-xs text-muted">
-                  <span className="font-medium text-fg">{PROFILE.name}</span>
-                  <span>@{PROFILE.handle} · Jakarta</span>
-                </figcaption>
-              </figure>
-            </div>
-
-            {/* Authentic Voice + Now Grid */}
-            <div className="lg:col-span-8">
-              <h2 className="m-0 font-display text-2xl font-bold leading-[1.25] tracking-[-0.025em] text-fg sm:text-3xl">
-                {PROFILE.aboutParagraph}
-              </h2>
-
-              <p className="mt-4 max-w-[60ch] text-base leading-[1.7] text-muted">
-                {PROFILE.aboutSecondary}
-              </p>
-
-              <div className="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                {NOW_ITEMS.map((item) => (
-                  <div
-                    key={item.kicker}
-                    className="rounded-xl border border-line bg-surface p-4"
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
+          <div
+            className="border-t lg:col-span-7"
+            style={{ borderColor: 'var(--line-dark)' }}
+          >
+            {SYSTEMS.map((proj, idx) => {
+              const isActive = idx === activeSystemIdx;
+              return (
+                <button
+                  key={proj.slug}
+                  type="button"
+                  className="work-row"
+                  data-active={isActive}
+                  onMouseEnter={() => setActiveSystemIdx(idx)}
+                  onFocus={() => setActiveSystemIdx(idx)}
+                  onClick={() => setActiveSystemIdx(idx)}
+                >
+                  <span
+                    className={`font-mono text-xs transition-colors ${
+                      isActive ? 'text-violet-bright' : 'text-muted-dark'
+                    }`}
                   >
-                    <div className="font-mono text-[11px] text-accent">{item.kicker}</div>
-                    <h3 className="m-0 mt-1.5 font-display text-sm font-bold text-fg">
-                      {item.title}
-                    </h3>
-                    <p className="m-0 mt-1.5 text-xs leading-relaxed text-muted">{item.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    {proj.index}
+                  </span>
+                  <span
+                    className="work-row__title font-display font-bold leading-[0.98] tracking-[-0.032em] text-bone transition-transform duration-300"
+                    style={{ fontSize: 'clamp(1.55rem, 3.4vw, 3.2rem)' }}
+                  >
+                    {proj.title}
+                  </span>
+                  <span
+                    className={`work-row__status font-mono text-xs sm:text-right transition-colors ${
+                      isActive ? 'text-violet-bright' : 'text-muted-dark'
+                    }`}
+                  >
+                    {proj.status}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Recognition & Honest Craft Ledger */}
-          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="surface-card rounded-2xl p-6 sm:p-7">
-              <div className="font-mono text-xs uppercase tracking-[0.08em] text-accent">
-                Recognition &amp; Roles
-              </div>
-              <h3 className="m-0 mt-1.5 font-display text-xl font-bold tracking-tight text-fg">
-                Things I&apos;ve Done
-              </h3>
+          <aside
+            className="rounded-[20px] border bg-obsidian-2 p-5 shadow-2xl sm:p-7 lg:sticky lg:top-[84px] lg:col-span-5"
+            style={{ borderColor: 'var(--line-dark)' }}
+            aria-live="polite"
+          >
+            <SystemPreviewWindow project={activeSystem} />
+          </aside>
+        </div>
+      </section>
 
-              <div className="mt-5 divide-y divide-line">
-                {INVOLVEMENT.map((item) => (
-                  <div key={item.title} className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 className="m-0 text-sm font-semibold text-fg sm:text-[15px]">
+      {/* CHAPTER 05: REACTIVE WARM STONE INVOLVEMENT & CRAFT LEDGER */}
+      <div
+        className="stone-surface relative z-[12]"
+        onPointerMove={(e) => handleSurfaceLight(e, '--sx', '--sy')}
+      >
+        <section id="info" className="stone-chapter scroll-mt-16">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-24">
+            <div data-reveal>
+              <div className="chapter-label">02 — Involvement &amp; Recognition</div>
+              <h2
+                className="m-0 mb-8 font-display font-extrabold uppercase leading-[0.94] tracking-[-0.036em]"
+                style={{ fontSize: 'clamp(1.9rem, 4vw, 3.4rem)' }}
+              >
+                <span className="rv">
+                  <span className="rv-i">Things</span>
+                </span>
+                <span className="rv">
+                  <span className="rv-i" style={{ transitionDelay: '70ms' }}>
+                    I&apos;ve Done
+                  </span>
+                </span>
+              </h2>
+
+              <div
+                className="border-b"
+                style={{ borderColor: 'var(--line-stone)' }}
+              >
+                {INVOLVEMENT.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className="border-t py-5 transition-all duration-300 hover:pl-2.5"
+                    style={{ borderColor: 'var(--line-stone)' }}
+                  >
+                    <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 sm:flex-nowrap">
+                      <h3 className="m-0 text-base font-semibold text-ink">
                         {item.title}
-                      </h4>
-                      <span className="font-mono text-xs text-accent">{item.period}</span>
+                      </h3>
+                      <span
+                        className="t-leader hidden sm:block"
+                        style={{ transitionDelay: `${idx * 85}ms` }}
+                        aria-hidden="true"
+                      />
+                      <span className="whitespace-nowrap font-mono text-xs text-violet-deep">
+                        {item.period}
+                      </span>
                     </div>
-                    <p className="m-0 mt-1 text-sm leading-relaxed text-muted">{item.summary}</p>
+                    <p className="m-0 text-sm leading-[1.55] text-muted-stone">
+                      {item.summary}
+                    </p>
                     {item.linkUrl && (
                       <a
                         href={item.linkUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
+                        className="mt-2 inline-block border-b border-violet-deep font-mono text-xs text-violet-deep transition-opacity hover:opacity-75"
                       >
-                        <span>{item.linkLabel ?? 'View Link'}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        {item.linkLabel ?? 'View Link'} ↗
                       </a>
                     )}
                   </div>
@@ -530,41 +828,64 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="surface-card rounded-2xl p-6 sm:p-7">
-              <div className="font-mono text-xs uppercase tracking-[0.08em] text-accent">
-                Honest Craft
-              </div>
-              <h3 className="m-0 mt-1.5 font-display text-xl font-bold tracking-tight text-fg">
-                What I Do &amp; Own
-              </h3>
+            <div data-reveal>
+              <div className="chapter-label">03 — Honest Craft</div>
+              <h2
+                className="m-0 mb-8 font-display font-extrabold uppercase leading-[0.94] tracking-[-0.036em]"
+                style={{ fontSize: 'clamp(1.9rem, 4vw, 3.4rem)' }}
+              >
+                <span className="rv">
+                  <span className="rv-i">What I Do</span>
+                </span>
+                <span className="rv">
+                  <span className="rv-i" style={{ transitionDelay: '70ms' }}>
+                    &amp; Own
+                  </span>
+                </span>
+              </h2>
 
-              <div className="mt-5 divide-y divide-line">
+              <div
+                className="border-b"
+                style={{ borderColor: 'var(--line-stone)' }}
+              >
                 {CRAFT_GROUPS.map((group) => (
-                  <div key={group.index} className="py-4 first:pt-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h4 className="m-0 text-sm font-semibold text-fg sm:text-[15px]">
-                        {group.title}
-                      </h4>
-                      <span className="font-mono text-xs text-muted-2">{group.index}</span>
-                    </div>
-                    <p className="m-0 mt-1 text-sm leading-relaxed text-muted">{group.summary}</p>
+                  <div
+                    key={group.index}
+                    className="border-t py-5 transition-all duration-300 hover:pl-2.5"
+                    style={{ borderColor: 'var(--line-stone)' }}
+                  >
+                    <h3 className="m-0 mb-2 flex items-baseline justify-between gap-4 text-base font-semibold text-ink">
+                      <span>{group.title}</span>
+                      <span className="font-mono text-xs font-normal text-violet-deep">
+                        {group.index}
+                      </span>
+                    </h3>
+                    <p className="m-0 text-[15px] leading-[1.58] text-muted-stone">
+                      {group.summary}
+                    </p>
                   </div>
                 ))}
 
-                <div className="pt-4">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h4 className="m-0 text-sm font-semibold text-fg sm:text-[15px]">Education</h4>
-                    <span className="font-mono text-xs text-accent">{EDUCATION.period}</span>
-                  </div>
-                  <p className="m-0 mt-1 text-sm leading-relaxed text-muted">
-                    {EDUCATION.institution} — {EDUCATION.degree}, {EDUCATION.location}.
+                <div
+                  className="border-t py-5 transition-all duration-300 hover:pl-2.5"
+                  style={{ borderColor: 'var(--line-stone)' }}
+                >
+                  <h3 className="m-0 mb-2 flex items-baseline justify-between gap-4 text-base font-semibold text-ink">
+                    <span>Education</span>
+                    <span className="font-mono text-xs font-normal text-violet-deep">
+                      UKRIDA
+                    </span>
+                  </h3>
+                  <p className="m-0 text-[15px] leading-[1.58] text-muted-stone">
+                    {EDUCATION.institution} — {EDUCATION.degree} ({EDUCATION.period}),{' '}
+                    {EDUCATION.location}.
                   </p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </>
   );
 };

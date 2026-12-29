@@ -24,26 +24,27 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     index: '01',
     kind: 'game',
     title: 'Sect Ascendant',
-    category: 'Xianxia Action & Idle RPG',
+    category: 'Indie Game · Xianxia RPG',
     status: 'Playable · v0.3.2',
     statusTone: 'live',
     platforms: 'Android APK & Desktop (Godot 4.8)',
     visibility: 'private',
-    aspectHint: '16:9',
     oneLiner:
       'A xianxia (immortal cultivation) sect-master game blending multi-squad idle progression, Soul Knight-style active combat, and spoken Mandarin learning (HSK 1–6) across 10 cultivation realms and 100 trials.',
     whyMade:
-      'Wanted an idle-plus-active cultivation RPG that weaves daily spoken Mandarin practice directly into gameplay—like "Chant to Temper" furnace crafting and a global SM-2 Scripture Pool.',
+      'Wanted an idle-plus-active cultivation RPG that weaves daily spoken Mandarin practice directly into gameplay (like "Chant to Temper" furnace crafting and a global SM-2 Scripture Pool).',
     myPart:
       'Solo hobbyist creator — game & systems design, progression pacing, art curation & pixelation direction, Godot 4.8 project direction, and offline Mandarin speech integration (AI-assisted implementation).',
     hardestProblem:
       'Getting accurate offline Mandarin speech recognition and TTS working inside a mobile Godot 4 APK without cloud latency — integrated Sherpa-ONNX offline STT/TTS via a JNISingleton bridge with phonetic near-match grading and mic calibration.',
     tools: [
       'Godot 4.8',
-      'Sherpa-ONNX (Offline Mandarin STT/TTS)',
-      'Python Tooling',
-      'Android Export',
+      'Sherpa-ONNX (offline Mandarin STT/TTS)',
+      'Python tooling',
+      'Android export',
     ],
+    windowLabel: '01 / godot 4.8 · android apk',
+    canvasTheme: 'sect',
     builds: [
       {
         label: 'Download Android APK',
@@ -55,14 +56,14 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       },
     ],
     buildNote:
-      'Includes bundled offline Whisper-Base + MeloTTS Mandarin speech models (no internet required to play or speak).',
+      'Direct APK hosted on aqua-server · Bundles offline Whisper-Base + MeloTTS Mandarin speech models.',
     mediaCaptions: {
       'gameplay.mp4': 'Live Boss Combat — Bamboo Mist Valley (D10)',
       'cover.webp': 'Active Boss Combat — Bagua Seal & Squad Skills',
-      '01-courtyard.webp': 'Living Sect Courtyard — Pavilions & Roaming Disciples',
-      '02-boss-phase2.webp': 'Boss Phase 2 — Azure-Mist Fury Transformation',
-      '03-realm-map.webp': 'Realm Gate — Ink-Wash Cultivation Map & Live Stage',
-      '04-codex-bestiary.webp': 'Scripture Codex — Secret Realm Bestiary (Realms 1–5)',
+      '01-courtyard.webp': 'Living Sect Courtyard — Pavilions & Disciples',
+      '02-boss-phase2.webp': 'Boss Phase 2 — Azure-Mist Fury',
+      '03-realm-map.webp': 'Realm Gate — Ink-Wash Cultivation Map',
+      '04-codex-bestiary.webp': 'Scripture Codex — Secret Realm Bestiary',
     },
     promoChannels: {
       itch: null,
@@ -76,14 +77,13 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     index: '02',
     kind: 'game',
     title: 'What Was Forgotten',
-    category: '2D Psychological Adventure',
+    category: 'Indie Game · 2D Adventure',
     status: 'Playable · v1.0',
     statusTone: 'live',
     platforms: 'Windows (.zip) & Android APK',
     visibility: 'private',
-    aspectHint: '4:3',
     oneLiner:
-      'An atmospheric 2D narrative adventure game with handcrafted pixel environments, sense-deprivation puzzles, and five endings built in GameMaker Studio.',
+      'An atmospheric 2D narrative adventure game with handcrafted environments, sense-deprivation puzzles, and five endings built in GameMaker Studio.',
     whyMade:
       'An indie game passion project exploring 2D atmosphere, narrative pacing, puzzles, and visual storytelling in pure pitch-black hand-drawn pixel art.',
     myPart:
@@ -95,10 +95,12 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       'Puzzle Design',
       'Windows & Android Export',
     ],
+    windowLabel: '02 / gamemaker studio · win & android',
+    canvasTheme: 'wwf',
     builds: [
       {
-        label: 'Download for Windows',
-        platform: 'Windows (.zip)',
+        label: 'Download Windows (.zip)',
+        platform: 'Windows',
         version: 'v1.0',
         size: '7.3 MB',
         url: 'https://games.michaeltandeas.me/files/what-was-forgotten/WhatWasForgotten-v1.0-Windows.zip',
@@ -114,7 +116,7 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     ],
     buildNote: '~25–30 min playtime · 5 endings · Headphones recommended, go in blind.',
     mediaCaptions: {
-      'gameplay.mp4': 'Live Exploration — Night Park & Flickering Streetlight',
+      'gameplay.mp4': 'Live Exploration — Night Park & Streetlight',
       'cover.webp': 'Title Screen — Into the Woods',
       '01-night-park.webp': 'Night Park — Streetlight & Fountain',
       '02-living-room.webp': 'Opening Scene — Living Room at Night',
@@ -151,6 +153,12 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       'Android',
       'Cloudflare Tunnels',
     ],
+    windowLabel: 'momo // linux + debian 8gb + android',
+    systemSpecs: [
+      { label: 'Core Node', value: 'Debian 13 · 8 GB RAM 24/7 Home Server' },
+      { label: 'Surfaces', value: 'Wayland Overlay · Coding Studio · Android' },
+      { label: 'Routing', value: 'Cloudflare Named Tunnel (Zero Cloud Bill)' },
+    ],
   },
   {
     slug: 'snapbudget',
@@ -165,7 +173,7 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     oneLiner:
       'Android application for reporting and tracking family cashflow and allowance approvals in real time.',
     highlights: [
-      'Shipped to Google Play (org.ukrida.snapbudget) with Material 3 Jetpack Compose UI and live REST API sync.',
+      'Published live on Google Play (org.ukrida.snapbudget) for real-time family cashflow tracking.',
     ],
     tools: [
       'Android SDK',
@@ -175,8 +183,14 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       'REST API',
       'Google Play Console',
     ],
+    windowLabel: 'org.ukrida.snapbudget // google play',
     liveUrl: 'https://play.google.com/store/apps/details?id=org.ukrida.snapbudget',
     liveLabel: 'Open on Google Play',
+    systemSpecs: [
+      { label: 'Package', value: 'org.ukrida.snapbudget' },
+      { label: 'Stack', value: 'Kotlin · Jetpack Compose · Material 3' },
+      { label: 'Distribution', value: 'Live on Google Play Store' },
+    ],
   },
   {
     slug: 'aws-sokrates-agentic-ai',
@@ -195,6 +209,12 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       'Multi-step root-cause analysis and incident triage architecture on AWS.',
     ],
     tools: ['Python', 'AWS Cloud', 'Multi-Agent Workflows', 'FastAPI'],
+    windowLabel: 'hackathon-2026 // aws multi-agent triage',
+    systemSpecs: [
+      { label: 'Recognition', value: "Finalist Presenter · Binus '26" },
+      { label: 'Pipeline', value: 'Telemetry → Root-Cause Triage → Remediation' },
+      { label: 'Runtime', value: 'Python · FastAPI · AWS Cloud' },
+    ],
   },
   {
     slug: 'abmas',
@@ -209,13 +229,19 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     oneLiner:
       'Full-stack web platform unifying a church community site (events, ministries, transparent QRIS building donations) with a congregation marketplace.',
     highlights: [
-      'Built on Next.js App Router, Supabase PostgreSQL, Prisma ORM, and Midtrans QRIS checkout.',
+      'Unifies ministries, events, transparent QRIS building donations, and congregation marketplace.',
     ],
     tools: [
       'Next.js (App Router)',
       'Supabase PostgreSQL',
       'Prisma ORM',
       'Midtrans Payment Gateway (QRIS)',
+    ],
+    windowLabel: 'abmas // next.js + supabase + qris',
+    systemSpecs: [
+      { label: 'Frontend', value: 'Next.js App Router' },
+      { label: 'Data Layer', value: 'Supabase PostgreSQL · Prisma ORM' },
+      { label: 'Payments', value: 'Midtrans QRIS Transparent Donations' },
     ],
   },
 ];

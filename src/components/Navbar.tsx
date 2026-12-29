@@ -1,32 +1,41 @@
-import React, { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from '../lib/router';
-import { useTheme } from '../lib/theme';
 import { PROFILE } from '../data/profile';
+import { ScrambleText } from './ScrambleText';
 
 export const Navbar: React.FC = () => {
   const { pathname } = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const progressRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<string>('');
+  const [scrolled, setScrolled] = useState<boolean>(false);
 
   useEffect(() => {
-    if (pathname !== '/') {
-      setActiveSection('');
-      return;
-    }
-
     const onScroll = () => {
-      const probe = window.innerHeight * 0.36;
-      const ids = ['games', 'projects', 'about'];
-      let current = '';
-      for (let i = ids.length - 1; i >= 0; i--) {
-        const el = document.getElementById(ids[i]);
-        if (el && el.getBoundingClientRect().top <= probe) {
-          current = ids[i];
-          break;
-        }
+      const y = window.scrollY;
+      setScrolled(y > 44);
+
+      const vh = window.innerHeight;
+      const docH = document.documentElement.scrollHeight - vh;
+      const pct = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${pct})`;
       }
-      setActiveSection(current);
+
+      if (pathname === '/') {
+        const ids = ['top', 'about', 'games', 'work', 'info'];
+        const probe = vh * 0.42;
+        let current = '';
+        for (let i = ids.length - 1; i >= 0; i--) {
+          const el = document.getElementById(ids[i]);
+          if (el && el.getBoundingClientRect().top <= probe) {
+            current = ids[i];
+            break;
+          }
+        }
+        setActiveSection(current);
+      } else {
+        setActiveSection('');
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -34,79 +43,65 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [pathname]);
 
-  const isGameRoute =
-    pathname === '/projects/sect-ascendant' || pathname === '/projects/what-was-forgotten';
-  const isSystemRoute = pathname.startsWith('/projects/') && !isGameRoute;
-
-  const navLinkClass = (active: boolean) =>
-    `inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-lg px-2 text-xs font-medium transition-colors sm:min-h-[38px] sm:px-3 sm:text-[13px] ${
-      active
-        ? 'bg-accent/15 text-accent-strong'
-        : 'text-muted hover:bg-surface-2 hover:text-fg'
-    }`;
-
   return (
     <>
       <a href="#main-content" className="skip-link no-print">
         Skip to content
       </a>
 
-      <header className="no-print sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="nav-pill mx-auto flex h-13 max-w-[1120px] items-center justify-between gap-1.5 rounded-2xl px-2.5 py-1.5 sm:h-14 sm:gap-2 sm:px-4">
+      <div ref={progressRef} className="scroll-thread no-print" aria-hidden="true" />
+
+      <header className={`topbar no-print ${scrolled ? 'is-scrolled' : ''}`}>
+        <Link to="/" className="topbar__brand" aria-label={`${PROFILE.name} — Home`}>
+          <span className="topbar__dot" aria-hidden="true" />
+          <ScrambleText text={PROFILE.name} />
+        </Link>
+
+        <nav className="topbar__nav" aria-label="Primary navigation">
           <Link
-            to="/"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-1 text-fg transition-opacity hover:opacity-85"
-            aria-label={`${PROFILE.name} — Home`}
+            to="/#about"
+            className={`nav-item hide-xs ${activeSection === 'about' ? 'is-active' : ''}`}
           >
-            <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-fg font-display text-xs font-extrabold text-bg"
-              aria-hidden="true"
-            >
-              M
-            </span>
-            <span className="font-display text-[13px] font-bold tracking-tight sm:text-sm">
-              <span className="sm:hidden">Michael</span>
-              <span className="hidden sm:inline">{PROFILE.name}</span>
-            </span>
+            <ScrambleText text="About" />
           </Link>
-
-          <nav className="flex shrink-0 items-center gap-0.5 sm:gap-1" aria-label="Primary navigation">
-            <Link to="/#games" className={navLinkClass(activeSection === 'games' || isGameRoute)}>
-              Games
-            </Link>
-            <Link
-              to="/#projects"
-              className={navLinkClass(activeSection === 'projects' || isSystemRoute)}
-            >
-              Systems
-            </Link>
-            <Link
-              to="/#about"
-              className={`hidden sm:inline-flex ${navLinkClass(activeSection === 'about')}`}
-            >
-              About
-            </Link>
-            <Link to="/cv" className={navLinkClass(pathname === '/cv')}>
-              CV
-            </Link>
-
-            <span className="mx-1 h-4 w-px shrink-0 bg-line sm:mx-1.5" aria-hidden="true" />
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg sm:h-9 sm:w-9"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          </nav>
-        </div>
+          <Link
+            to="/#games"
+            className={`nav-item ${
+              activeSection === 'games' ||
+              pathname === '/projects/sect-ascendant' ||
+              pathname === '/projects/what-was-forgotten'
+                ? 'is-active'
+                : ''
+            }`}
+          >
+            <ScrambleText text="Games" />
+          </Link>
+          <Link
+            to="/#work"
+            className={`nav-item ${
+              activeSection === 'work' ||
+              (pathname.startsWith('/projects/') &&
+                pathname !== '/projects/sect-ascendant' &&
+                pathname !== '/projects/what-was-forgotten')
+                ? 'is-active'
+                : ''
+            }`}
+          >
+            <ScrambleText text="Systems" />
+          </Link>
+          <Link
+            to="/#info"
+            className={`nav-item hide-xs ${activeSection === 'info' ? 'is-active' : ''}`}
+          >
+            <ScrambleText text="Info" />
+          </Link>
+          <Link
+            to="/cv"
+            className={`nav-item ${pathname === '/cv' ? 'is-active' : ''}`}
+          >
+            <ScrambleText text="CV ↗" />
+          </Link>
+        </nav>
       </header>
     </>
   );

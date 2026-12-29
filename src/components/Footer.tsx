@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { Link } from '../lib/router';
+import { ScrambleText } from './ScrambleText';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onReplayIntro: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -19,82 +23,84 @@ export const Footer: React.FC = () => {
   return (
     <footer
       id="contact"
-      className="no-print border-t border-line bg-surface px-4 py-14 sm:px-6 sm:py-16"
+      className="no-print relative z-[12] bg-obsidian text-bone"
+      style={{
+        padding: 'clamp(72px, 10vw, 132px) var(--gutter) 36px',
+      }}
     >
-      <div className="mx-auto max-w-[1120px]">
-        <div className="flex flex-col justify-between gap-8 pb-10 sm:flex-row sm:items-end">
-          <div>
-            <p className="m-0 font-mono text-xs uppercase tracking-[0.08em] text-accent">
-              Contact · {PROFILE.location}
-            </p>
-            <h2 className="m-0 mt-2 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
-              Want to talk games, systems, or internships?
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="btn-primary"
-              aria-label={`Copy email address ${PROFILE.email}`}
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Copied {PROFILE.email}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4" aria-hidden="true" />
-                  <span>{PROFILE.email}</span>
-                </>
-              )}
-            </button>
-
-            <Link to="/cv" className="btn-secondary">
-              <span>Read CV</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 font-mono text-xs text-muted">
-          <span aria-live="polite">
-            © {new Date().getFullYear()} {PROFILE.name} · michaeltandeas.me
+      <button
+        type="button"
+        onClick={handleCopyEmail}
+        className="footer__cta group"
+        aria-label={`Copy email address ${PROFILE.email}`}
+      >
+        <span
+          aria-live="polite"
+          className="mb-3.5 block font-mono text-xs uppercase tracking-[0.08em] text-violet-bright"
+        >
+          {copied
+            ? `Copied ${PROFILE.email} ✓`
+            : `Click to copy email · ${PROFILE.location}`}
+        </span>
+        <span
+          className="flex items-baseline justify-between gap-5 font-display font-extrabold leading-[0.9] tracking-[-0.045em] transition-colors duration-300 group-hover:text-violet-bright"
+          style={{ fontSize: 'clamp(2.3rem, 8.2vw, 8rem)' }}
+        >
+          <span>Let&apos;s Talk</span>
+          <span className="footer__arrow" aria-hidden="true">
+            ↗
           </span>
+        </span>
+      </button>
 
-          <div className="flex flex-wrap items-center gap-5">
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-fg"
-            >
-              GitHub ↗
-            </a>
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-fg"
-            >
-              LinkedIn ↗
-            </a>
-            <Link
-              to="/cv"
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-fg"
-            >
-              CV / PDF
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex min-h-[36px] items-center transition-colors hover:text-fg"
-            >
-              Top ↑
-            </button>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-7 font-mono text-xs text-muted-dark">
+        <span>
+          © {new Date().getFullYear()} {PROFILE.name} · michaeltandeas.me
+        </span>
+
+        <div className="flex flex-wrap items-center gap-5 sm:gap-6">
+          <a
+            href={`mailto:${PROFILE.email}`}
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            {PROFILE.email}
+          </a>
+          <a
+            href={PROFILE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            <ScrambleText text="GitHub ↗" />
+          </a>
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            <ScrambleText text="LinkedIn ↗" />
+          </a>
+          <Link
+            to="/cv"
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            <ScrambleText text="CV / PDF" />
+          </Link>
+          <button
+            type="button"
+            onClick={onReplayIntro}
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            <ScrambleText text="Replay Intro" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="min-h-[44px] inline-flex items-center transition-colors hover:text-violet-bright"
+          >
+            <ScrambleText text="Top ↑" />
+          </button>
         </div>
       </div>
     </footer>

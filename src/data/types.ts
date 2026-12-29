@@ -18,6 +18,11 @@ export interface GameBuild {
   primary?: boolean;
 }
 
+export interface SystemSpecRow {
+  label: string;
+  value: string;
+}
+
 interface BaseProject {
   slug: string;
   index: string;
@@ -33,13 +38,15 @@ interface BaseProject {
   hardestProblem?: string;
   highlights?: string[];
   tools: string[];
+  windowLabel: string;
   liveUrl?: string;
   liveLabel?: string;
   builds?: GameBuild[];
   buildNote?: string;
   promoChannels?: PromoChannels;
   mediaCaptions?: Record<string, string>;
-  aspectHint?: '16:9' | '4:3';
+  systemSpecs?: SystemSpecRow[];
+  canvasTheme?: 'sect' | 'wwf';
 }
 
 export type ShowcaseProject = BaseProject & SourceAccess;
