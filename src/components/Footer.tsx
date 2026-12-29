@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PROFILE } from '../data/profile';
 import { Link } from '../lib/router';
 import { ScrambleText } from './ScrambleText';
+import { useAmbientAudio } from '../lib/audio';
 
 interface FooterProps {
   onReplayIntro: () => void;
@@ -9,8 +10,10 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
   const [copied, setCopied] = useState(false);
+  const { playUiTick } = useAmbientAudio();
 
   const handleCopyEmail = async () => {
+    playUiTick(540);
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
@@ -25,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onReplayIntro }) => {
       id="contact"
       className="no-print relative z-[12] bg-obsidian text-bone"
       style={{
-        padding: 'clamp(72px, 10vw, 132px) var(--gutter) 36px',
+        padding: 'clamp(72px, 10vw, 132px) var(--gutter) 84px',
       }}
     >
       <button

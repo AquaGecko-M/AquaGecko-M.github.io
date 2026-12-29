@@ -15,6 +15,8 @@ import { HeroWarpingMesh } from '../components/HeroWarpingMesh';
 import { GameMediaFrame } from '../components/GameMediaFrame';
 import { ScrambleText } from '../components/ScrambleText';
 import { SystemVisualStage } from '../components/SystemVisualStage';
+import { Magnetic } from '../components/Magnetic';
+import { useAmbientAudio } from '../lib/audio';
 
 const MANIFESTO_SEGMENTS: Array<{ text: string; em?: boolean }> = [
   { text: "I'm an Informatics student in Jakarta " },
@@ -174,6 +176,7 @@ export const HomePage: React.FC = () => {
     'what-was-forgotten': 'overview',
   });
   const [activeSystemIdx, setActiveSystemIdx] = useState(0);
+  const { playUiTick } = useAmbientAudio();
 
   // Scroll choreography: hero recede, rising sheet corners, opposing kinetic rail, scroll-lit manifesto, portrait parallax
   useEffect(() => {
@@ -356,37 +359,41 @@ export const HomePage: React.FC = () => {
             <p className="hero__desc">{PROFILE.headline}</p>
 
             <div className="hero__right">
-              <Link to="/#games" className="hero__now">
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ background: 'var(--mint)' }}
-                  aria-hidden="true"
-                />
-                <span>
-                  Playable Now: <b>2 Indie Games</b>
-                </span>
-                <span className="tag">Download ↓</span>
-              </Link>
+              <Magnetic strength={0.2}>
+                <Link to="/#games" className="hero__now">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: 'var(--mint)' }}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Playable Now: <b>2 Indie Games</b>
+                  </span>
+                  <span className="tag">Download ↓</span>
+                </Link>
+              </Magnetic>
 
-              <Link to="/#about" className="scroll-cue">
-                <ScrambleText text="Scroll" />
-                <span className="scroll-cue__arrows" aria-hidden="true">
-                  <svg viewBox="0 0 14 16" fill="none">
-                    <path
-                      d="M7 1v13M2 9.5 7 14.5l5-5"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                    />
-                  </svg>
-                  <svg viewBox="0 0 14 16" fill="none">
-                    <path
-                      d="M7 1v13M2 9.5 7 14.5l5-5"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                    />
-                  </svg>
-                </span>
-              </Link>
+              <Magnetic strength={0.24}>
+                <Link to="/#about" className="scroll-cue">
+                  <ScrambleText text="Scroll" />
+                  <span className="scroll-cue__arrows" aria-hidden="true">
+                    <svg viewBox="0 0 14 16" fill="none">
+                      <path
+                        d="M7 1v13M2 9.5 7 14.5l5-5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      />
+                    </svg>
+                    <svg viewBox="0 0 14 16" fill="none">
+                      <path
+                        d="M7 1v13M2 9.5 7 14.5l5-5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                      />
+                    </svg>
+                  </span>
+                </Link>
+              </Magnetic>
             </div>
           </div>
         </section>
@@ -474,9 +481,11 @@ export const HomePage: React.FC = () => {
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <Link to="/cv" className="btn-dark-on-stone">
-                    Read &amp; Print CV →
-                  </Link>
+                  <Magnetic strength={0.2}>
+                    <Link to="/cv" className="btn-dark-on-stone">
+                      Read &amp; Print CV →
+                    </Link>
+                  </Magnetic>
                   <a
                     href={PROFILE.github}
                     target="_blank"
@@ -496,13 +505,13 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 <div
-                  className="mt-12 grid grid-cols-1 gap-5 border-t pt-7 md:grid-cols-3"
+                  className="mt-12 grid grid-cols-1 gap-4 border-t pt-7 md:grid-cols-3"
                   style={{ borderColor: 'var(--line-stone)' }}
                 >
                   {NOW_ITEMS.map((item) => (
                     <div
                       key={item.kicker}
-                      className="rounded-xl p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:bg-violet-deep/5"
+                      className="now-card rounded-xl p-4"
                     >
                       <div className="mb-2 font-mono text-xs text-violet-deep">
                         {item.kicker}
@@ -562,19 +571,24 @@ export const HomePage: React.FC = () => {
             return (
               <article
                 key={game.slug}
-                className={`grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14 ${
+                data-reveal
+                className={`reveal-up relative grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-14 ${
                   idx < GAMES.length - 1 ? 'border-b pb-16 sm:pb-24' : ''
                 }`}
                 style={{ borderColor: 'var(--line-dark)' }}
               >
+                <span className="game-watermark" aria-hidden="true">
+                  {game.index} / {game.slug === 'sect-ascendant' ? 'SECT' : 'FORGOTTEN'}
+                </span>
+
                 <div
-                  className={`lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}
+                  className={`relative z-[1] lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}
                 >
                   <GameMediaFrame project={game} priority={idx === 0} />
                 </div>
 
                 <div
-                  className={`lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
+                  className={`relative z-[1] lg:col-span-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}
                 >
                   <div className="mb-3.5 font-mono text-xs uppercase tracking-[0.07em] text-violet-bright">
                     Game {game.index} // {game.category.replace('Indie Game · ', '')}
@@ -606,9 +620,10 @@ export const HomePage: React.FC = () => {
                           type="button"
                           role="tab"
                           aria-selected={selected}
-                          onClick={() =>
-                            setGameTabs((prev) => ({ ...prev, [game.slug]: key }))
-                          }
+                          onClick={() => {
+                            setGameTabs((prev) => ({ ...prev, [game.slug]: key }));
+                            playUiTick(480);
+                          }}
                           className={`relative min-h-[44px] whitespace-nowrap pb-2.5 font-mono text-[11px] uppercase tracking-[0.05em] transition-colors sm:text-xs ${
                             selected ? 'text-bone' : 'text-muted-dark hover:text-bone'
                           }`}
@@ -641,20 +656,29 @@ export const HomePage: React.FC = () => {
                     ))}
                   </div>
 
-                  {/* Direct Playable Builds + Showcase Link */}
+                  {/* Ethiack-Style Split Tactile Download Buttons + Showcase Link */}
                   <div className="flex flex-wrap items-center gap-3">
-                    {game.builds?.map((b) => (
-                      <a
-                        key={b.url}
-                        href={b.url}
-                        download
-                        className={b.primary ? 'btn-primary' : 'btn-ghost'}
-                      >
-                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{b.label}</span>
-                        <span className="font-mono text-[11px] opacity-75">({b.size})</span>
-                      </a>
-                    ))}
+                    {game.builds?.map((b) =>
+                      b.primary ? (
+                        <Magnetic key={b.url} strength={0.18}>
+                          <a href={b.url} download className="btn-split">
+                            <span className="btn-split__text">
+                              <span>{b.label}</span>
+                              <span className="font-mono text-[11px] opacity-70">({b.size})</span>
+                            </span>
+                            <span className="btn-split__cap" aria-hidden="true">
+                              <Download className="h-4 w-4" />
+                            </span>
+                          </a>
+                        </Magnetic>
+                      ) : (
+                        <a key={b.url} href={b.url} download className="btn-ghost">
+                          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{b.label}</span>
+                          <span className="font-mono text-[11px] opacity-75">({b.size})</span>
+                        </a>
+                      )
+                    )}
 
                     <Link to={`/projects/${game.slug}`} className="btn-ghost">
                       Full Showcase →
@@ -725,9 +749,17 @@ export const HomePage: React.FC = () => {
                   type="button"
                   className="work-row"
                   data-active={isActive}
-                  onMouseEnter={() => setActiveSystemIdx(idx)}
+                  onMouseEnter={() => {
+                    if (activeSystemIdx !== idx) {
+                      setActiveSystemIdx(idx);
+                      playUiTick(410 + idx * 45);
+                    }
+                  }}
                   onFocus={() => setActiveSystemIdx(idx)}
-                  onClick={() => setActiveSystemIdx(idx)}
+                  onClick={() => {
+                    setActiveSystemIdx(idx);
+                    playUiTick(460 + idx * 45);
+                  }}
                 >
                   <span
                     className={`font-mono text-xs transition-colors ${
@@ -782,7 +814,7 @@ export const HomePage: React.FC = () => {
                 </span>
                 <span className="rv">
                   <span className="rv-i" style={{ transitionDelay: '70ms' }}>
-                    I&apos;ve Done
+                    I&apos;ve <em className="editorial-italic text-violet-deep">Done</em>
                   </span>
                 </span>
               </h2>
@@ -839,7 +871,7 @@ export const HomePage: React.FC = () => {
                 </span>
                 <span className="rv">
                   <span className="rv-i" style={{ transitionDelay: '70ms' }}>
-                    &amp; Own
+                    <em className="editorial-italic text-violet-deep">&amp; Own</em>
                   </span>
                 </span>
               </h2>
@@ -883,6 +915,34 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Griflan-Inspired Editorial Crest Transition */}
+          <div
+            data-reveal
+            className="reveal-up mt-16 flex flex-col items-center justify-center border-t pt-12 text-center sm:mt-20 sm:pt-14"
+            style={{ borderColor: 'var(--line-stone)' }}
+          >
+            <svg
+              viewBox="0 0 120 44"
+              className="mb-3 h-9 w-24 text-violet-deep"
+              aria-hidden="true"
+            >
+              <path
+                d="M 8 28 Q 34 6, 60 22 T 112 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <circle cx="60" cy="22" r="4" fill="currentColor" />
+            </svg>
+            <p className="m-0 font-serif text-2xl italic tracking-tight text-ink sm:text-3xl">
+              Built with curiosity, played by hand.
+            </p>
+            <p className="m-0 mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-stone">
+              @{PROFILE.handle} · Jakarta · 24/7 Debian Home Server + GitHub Pages
+            </p>
           </div>
         </section>
       </div>

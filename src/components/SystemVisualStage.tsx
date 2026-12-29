@@ -1,12 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ShowcaseProject } from '../data/types';
+import { useAmbientAudio } from '../lib/audio';
 
 interface SystemVisualStageProps {
   project: ShowcaseProject;
 }
 
 export const SystemVisualStage: React.FC<SystemVisualStageProps> = ({ project }) => {
-  if (project.slug === 'momo') {
+  const [pulseKey, setPulseKey] = useState(0);
+  const { playUiTick } = useAmbientAudio();
+
+  const triggerScan = () => {
+    setPulseKey((k) => k + 1);
+    playUiTick(580);
+  };
+
+  const renderSvg = () => {
+    if (project.slug === 'momo') {
     return (
       <svg
         viewBox="0 0 480 260"
@@ -259,5 +269,21 @@ export const SystemVisualStage: React.FC<SystemVisualStageProps> = ({ project })
         </text>
       </g>
     </svg>
+    );
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={triggerScan}
+      aria-label={`Trigger live topology scan for ${project.title}`}
+      className="group relative block h-full w-full overflow-hidden text-left"
+    >
+      {renderSvg()}
+      {pulseKey > 0 && <span key={pulseKey} className="scan-beam" aria-hidden="true" />}
+      <span className="pointer-events-none absolute bottom-2 right-3 font-mono text-[10px] uppercase tracking-[0.1em] text-violet-bright/55 transition-opacity group-hover:text-violet-bright">
+        {pulseKey > 0 ? '● Pulse Sent' : 'Click to Ping'}
+      </span>
+    </button>
   );
 };

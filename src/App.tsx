@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { RouterProvider, useRouter } from './lib/router';
+import { AmbientAudioProvider } from './lib/audio';
 import { getProjectBySlug } from './data/projects';
 import { Navbar } from './components/Navbar';
 import { EntranceLoader } from './components/EntranceLoader';
+import { AmbientAudioToggle } from './components/AmbientAudioToggle';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
@@ -13,7 +15,6 @@ const AppShell: React.FC = () => {
   const { pathname, navigate } = useRouter();
   const [replayKey, setReplayKey] = useState(0);
 
-  // Sync document title per route
   useEffect(() => {
     if (pathname === '/') {
       document.title = 'Michael Tandeas — Portfolio & Indie Game Hub';
@@ -30,7 +31,6 @@ const AppShell: React.FC = () => {
     }
   }, [pathname]);
 
-  // Ensure hero / page content is always ready on non-home routes
   useEffect(() => {
     if (pathname !== '/') {
       document.body.classList.add('is-ready');
@@ -59,7 +59,7 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-obsidian text-bone flex flex-col">
+    <div className="flex min-h-screen flex-col bg-obsidian text-bone">
       <div className="grain-overlay no-print" aria-hidden="true" />
       <EntranceLoader replayKey={replayKey} skipInitial={pathname !== '/'} />
       <Navbar />
@@ -67,15 +67,18 @@ const AppShell: React.FC = () => {
         {content}
       </main>
       <Footer onReplayIntro={handleReplayIntro} />
+      <AmbientAudioToggle />
     </div>
   );
 };
 
 export function App() {
   return (
-    <RouterProvider>
-      <AppShell />
-    </RouterProvider>
+    <AmbientAudioProvider>
+      <RouterProvider>
+        <AppShell />
+      </RouterProvider>
+    </AmbientAudioProvider>
   );
 }
 

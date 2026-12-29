@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Film, Maximize2, Pause, Play, X } from 'lucide-react';
 import { getMediaCaption, getProjectCover, getProjectMedia, getProjectVideo } from '../data/projects';
+import { useAmbientAudio } from '../lib/audio';
 import type { ShowcaseProject } from '../data/types';
 
 interface MediaSlide {
@@ -24,6 +25,7 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dialogTitleId = useId();
+  const { playUiTick } = useAmbientAudio();
 
   const images = getProjectMedia(project.slug);
   const video = getProjectVideo(project.slug);
@@ -209,9 +211,13 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
         ? 'var(--violet-bright)'
         : 'var(--muted-dark)';
 
+  const auraClass =
+    project.canvasTheme === 'wwf' ? 'game-stage-aura--wwf' : 'game-stage-aura--sect';
+
   return (
     <div ref={stageRef} className="space-y-3">
-      <div className="tilt-wrap has-corners">
+      <div className={`game-stage-aura ${auraClass}`}>
+        <div className="tilt-wrap has-corners">
         <span className="corners" aria-hidden="true">
           <i />
           <i />
@@ -246,7 +252,7 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
                 playsInline
                 preload="metadata"
                 aria-label={`${project.title} — ${activeSlide.label}`}
-                className="h-full w-full object-contain"
+                className="media-fade h-full w-full object-contain"
               />
             ) : activeSlide ? (
               <img
@@ -257,7 +263,7 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
                 height={540}
                 fetchPriority={priority && activeIdx === 0 ? 'high' : undefined}
                 decoding="async"
-                className="h-full w-full object-contain"
+                className="media-fade h-full w-full object-contain"
               />
             ) : null}
 
@@ -311,6 +317,7 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
           </div>
         </div>
       </div>
+      </div>
 
       {/* Flush Edge-to-Edge Interactive Filmstrip */}
       {slides.length > 1 && (
@@ -326,7 +333,10 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
               <button
                 key={slide.src}
                 type="button"
-                onClick={() => setActiveIdx(idx)}
+                onClick={() => {
+                  setActiveIdx(idx);
+                  playUiTick(520 + idx * 35);
+                }}
                 aria-label={`View ${slide.label}`}
                 aria-current={selected ? 'true' : undefined}
                 className={`group relative aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#07060b] transition-all duration-200 ${
