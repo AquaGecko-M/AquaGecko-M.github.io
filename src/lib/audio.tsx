@@ -13,14 +13,14 @@ export const AMBIENT_TRACKS: readonly AmbientTrack[] = [
     id: 'moonlit',
     label: 'Moonlit',
     source: 'Sect Ascendant',
-    src: '/audio/ambient-moonlit.mp3',
+    src: '/audio/ambient-moonlit.mp3?v=2',
     volume: 0.27,
   },
   {
     id: 'afterlight',
     label: 'Afterlight',
     source: 'What Was Forgotten',
-    src: '/audio/ambient-dusk.mp3',
+    src: '/audio/ambient-dusk.mp3?v=2',
     volume: 0.25,
   },
 ] as const;
