@@ -9,6 +9,21 @@ interface EntranceLoaderProps {
 
 const TENS_DIGITS = Array.from({ length: 11 }, (_, i) => i % 10);
 const ONES_DIGITS = Array.from({ length: 21 }, (_, i) => i % 10);
+const ROW_EM = 1.05;
+const COUNT_DURATION_MS = 1420;
+const HOLD_AT_100_MS = 240;
+const EXIT_CLEANUP_MS = 1080;
+
+function smoothstep(x: number): number {
+  const c = Math.max(0, Math.min(1, x));
+  return c * c * (3 - 2 * c);
+}
+
+// Strictly monotonic C1 curve: gentle start, fluid middle roll, velvety deceleration into 100
+function easeOdometer(p: number): number {
+  const s = smoothstep(p);
+  return 1 - Math.pow(1 - s, 1.55);
+}
 
 export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipInitial }) => {
   const { startAmbient } = useAmbientAudio();
@@ -16,23 +31,68 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
   const [visible, setVisible] = useState<boolean>(false);
   const [exiting, setExiting] = useState<boolean>(false);
   const [focused, setFocused] = useState<boolean>(false);
-  const [statusLine, setStatusLine] = useState<string>('INITIALIZING FOLIO');
-  const [reel, setReel] = useState<{ h: number; t: number; o: number; pct: number }>({
-    h: 0,
-    t: 0,
-    o: 0,
-    pct: 0.04,
-  });
+  const [statusLine, setStatusLine] = useState<string>('CALIBRATING SURFACE');
 
   const timersRef = useRef<number[]>([]);
+  const rafRef = useRef<number>(0);
   const initialSkipRef = useRef<boolean>(skipInitial);
+  const exitingRef = useRef<boolean>(false);
+
+  // Direct DOM refs for 60/120fps GPU-composited odometer motion (zero React re-renders per frame)
+  const mainLayerRef = useRef<HTMLDivElement | null>(null);
+  const bloomLayerRef = useRef<HTMLDivElement | null>(null);
+  const hColMainRef = useRef<HTMLSpanElement | null>(null);
+  const hColBloomRef = useRef<HTMLSpanElement | null>(null);
+  const hStripMainRef = useRef<HTMLSpanElement | null>(null);
+  const hStripBloomRef = useRef<HTMLSpanElement | null>(null);
+  const tStripMainRef = useRef<HTMLSpanElement | null>(null);
+  const tStripBloomRef = useRef<HTMLSpanElement | null>(null);
+  const oStripMainRef = useRef<HTMLSpanElement | null>(null);
+  const oStripBloomRef = useRef<HTMLSpanElement | null>(null);
+  const lineFillRef = useRef<HTMLDivElement | null>(null);
 
   const clearAllTimers = () => {
+    window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   };
 
+  const applyFrame = (e: number) => {
+    const hReveal = smoothstep((e - 0.78) / 0.22);
+    const layerShift = -0.24 * (1 - hReveal);
+    const hY = -hReveal * ROW_EM;
+    const tY = -(e * 10) * ROW_EM;
+    const oY = -(e * 20) * ROW_EM;
+
+    const layerTransform = `translate3d(${layerShift.toFixed(4)}em, 0, 0)`;
+    if (mainLayerRef.current) mainLayerRef.current.style.transform = layerTransform;
+    if (bloomLayerRef.current) bloomLayerRef.current.style.transform = layerTransform;
+
+    const hOpacity = hReveal.toFixed(4);
+    if (hColMainRef.current) hColMainRef.current.style.opacity = hOpacity;
+    if (hColBloomRef.current) hColBloomRef.current.style.opacity = hOpacity;
+
+    const hTransform = `translate3d(0, ${hY.toFixed(4)}em, 0)`;
+    if (hStripMainRef.current) hStripMainRef.current.style.transform = hTransform;
+    if (hStripBloomRef.current) hStripBloomRef.current.style.transform = hTransform;
+
+    const tTransform = `translate3d(0, ${tY.toFixed(4)}em, 0)`;
+    if (tStripMainRef.current) tStripMainRef.current.style.transform = tTransform;
+    if (tStripBloomRef.current) tStripBloomRef.current.style.transform = tTransform;
+
+    const oTransform = `translate3d(0, ${oY.toFixed(4)}em, 0)`;
+    if (oStripMainRef.current) oStripMainRef.current.style.transform = oTransform;
+    if (oStripBloomRef.current) oStripBloomRef.current.style.transform = oTransform;
+
+    if (lineFillRef.current) {
+      lineFillRef.current.style.transform = `scaleX(${(0.02 + 0.98 * e).toFixed(4)})`;
+    }
+  };
+
   const finishNow = (withSound = false) => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     if (withSound) {
       startAmbient();
     }
@@ -42,7 +102,8 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
     const id = window.setTimeout(() => {
       setVisible(false);
       setExiting(false);
-    }, 1050);
+      exitingRef.current = false;
+    }, EXIT_CLEANUP_MS);
     timersRef.current.push(id);
   };
 
@@ -69,31 +130,49 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
     }
 
     clearAllTimers();
+    exitingRef.current = false;
     document.body.classList.remove('is-ready');
     setVisible(true);
     setExiting(false);
     setFocused(false);
     setStatusLine('CALIBRATING SURFACE');
-    setReel({ h: 0, t: 0, o: 0, pct: 0.04 });
 
-    const beats: Array<[number, number, number, number, number, string]> = [
-      [110, 0, 2, 4, 0.24, 'LOADING GAME SHOWCASE'],
-      [420, 0, 6, 2, 0.62, 'TUNING AMBIENT AUDIO'],
-      [780, 0, 9, 4, 0.92, 'OPENING NOCTURNE FOLIO'],
-      [1100, 1, 10, 20, 1.0, 'READY'],
-    ];
+    let startTs: number | null = null;
+    let stage = 0;
 
-    beats.forEach(([ms, h, t, o, pct, label]) => {
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setReel({ h, t, o, pct });
-          setStatusLine(label);
-          if (pct >= 0.6) setFocused(true);
-        }, ms)
-      );
-    });
+    const tick = (now: number) => {
+      if (startTs === null) {
+        startTs = now;
+        applyFrame(0);
+      }
+      const elapsed = now - startTs;
+      const p = Math.min(1, elapsed / COUNT_DURATION_MS);
+      const e = easeOdometer(p);
+      applyFrame(e);
 
-    timersRef.current.push(window.setTimeout(() => finishNow(false), 1620));
+      if (stage < 1 && e >= 0.25) {
+        stage = 1;
+        setStatusLine('LOADING GAME SHOWCASE');
+      } else if (stage < 2 && e >= 0.58) {
+        stage = 2;
+        setFocused(true);
+        setStatusLine('TUNING AMBIENT AUDIO');
+      } else if (stage < 3 && e >= 0.9) {
+        stage = 3;
+        setStatusLine('OPENING NOCTURNE FOLIO');
+      }
+
+      if (p < 1) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        applyFrame(1);
+        setStatusLine('READY');
+        timersRef.current.push(window.setTimeout(() => finishNow(false), HOLD_AT_100_MS));
+      }
+    };
+
+    // Start on next paint so DOM refs are mounted
+    rafRef.current = window.requestAnimationFrame(tick);
 
     return () => clearAllTimers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,13 +182,17 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
 
   const renderDigits = (isBloom: boolean) => (
     <div
+      ref={isBloom ? bloomLayerRef : mainLayerRef}
       className={isBloom ? 'odo-layer odo-layer--bloom' : 'odo-layer'}
       aria-hidden={isBloom ? 'true' : undefined}
     >
-      <span className="odo-col odo-col--h">
+      <span
+        ref={isBloom ? hColBloomRef : hColMainRef}
+        className="odo-col odo-col--h"
+      >
         <span
+          ref={isBloom ? hStripBloomRef : hStripMainRef}
           className="odo-strip"
-          style={{ transform: `translateY(-${reel.h * 1.05}em)` }}
         >
           <span>0</span>
           <span>1</span>
@@ -117,8 +200,8 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
       </span>
       <span className="odo-col">
         <span
+          ref={isBloom ? tStripBloomRef : tStripMainRef}
           className="odo-strip"
-          style={{ transform: `translateY(-${reel.t * 1.05}em)` }}
         >
           {TENS_DIGITS.map((d, idx) => (
             <span key={idx}>{d}</span>
@@ -127,8 +210,8 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
       </span>
       <span className="odo-col">
         <span
+          ref={isBloom ? oStripBloomRef : oStripMainRef}
           className="odo-strip"
-          style={{ transform: `translateY(-${reel.o * 1.05}em)` }}
         >
           {ONES_DIGITS.map((d, idx) => (
             <span key={idx}>{d}</span>
@@ -145,7 +228,7 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
       aria-label="Loading portfolio"
       onClick={() => finishNow(true)}
     >
-      {/* 7 Sculpted Obsidian Shutters */}
+      {/* 7 Seamless Overlapping Obsidian Shutters */}
       <div className="loader__blinds" aria-hidden="true">
         <span className="loader__blind" />
         <span className="loader__blind" />
@@ -203,15 +286,9 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
 
       <div className="loader__aura" aria-hidden="true" />
 
-      {/* Center Stage: Odometer + Horizon Light Beam + Split Wordmark */}
+      {/* Center Stage: Smooth Odometer + Horizon Light Beam + Wordmark */}
       <div className="loader__stage">
-        <div className="loader__monogram" aria-hidden="true">
-          <span>M</span>
-          <i />
-          <span>T</span>
-        </div>
-
-        <div className={`odo-wrap ${reel.pct >= 1 ? 'is-100' : ''}`}>
+        <div className="odo-wrap">
           {renderDigits(true)}
           {renderDigits(false)}
         </div>
@@ -219,10 +296,7 @@ export const EntranceLoader: React.FC<EntranceLoaderProps> = ({ replayKey, skipI
         <div className="loader__wordmark">{PROFILE.name}</div>
 
         <div className="loader__line">
-          <div
-            className="loader__line-fill"
-            style={{ transform: `scaleX(${reel.pct})` }}
-          />
+          <div ref={lineFillRef} className="loader__line-fill" />
         </div>
 
         <div className="loader__hint">
