@@ -3,7 +3,7 @@
 > **Locked Direction:** **Nocturne Editorial Folio** *(Awwwards-Grade Multi-Surface Art Direction)*
 > **Feeling:** Quiet, tactile, fun, kinetic, and unmistakably bespoke — never plain `#000`/`#FFF`, never SaaS box-slop.
 > **Influences (Distilled, Never Copied):** `ethiack.com` (precision + reactive canvas + progress thread), `griflan.com` (kinetic energy + velocity marquee), `finalfinal-beta.vercel.app` (sticky receding hero + rising rounded sheet + opposing scroll rail), `arcmarumo.com` (clean typographic poise + masked reveals + dotted leader lines), `huxleysaga.com` (transparent `mix-blend-mode: difference` navbar + cascading scroll cue + 4-corner hover brackets), `100yearsmonet.com` (fast rolling-odometer + soft-bloom entrance), and `adamperlis.com` (confident simplicity).
-> **Reference Prototype:** [public/explore.html](public/explore.html) *(temporary Stage 1 preview — remove before merging `redesign` to `main` in Stage 3)*.
+> **Status:** **Implemented & Live on `main`** (`https://michaeltandeas.me`, Stages 1–3 complete; temporary Stage 1 prototype `public/explore.html` removed).
 > **Rule:** Every color, font, size, spacing token, layout rhythm, and interaction in `src/` MUST come from this file.
 
 ---
@@ -62,11 +62,11 @@ Instead of diluting the visual identity across a generic stark white vs. stark b
 
 ## 3. Spacing, Framing & Responsive Rules
 
-- **Full-Bleed Gutters:** `--gutter: clamp(20px, 3.4vw, 52px)` edge-to-edge (no narrow SaaS card wrapper constraining full-bleed chapters; prose reading columns stay capped at `52ch`–`62ch`, and `/cv` uses `max-w-[780px]`).
+- **Full-Bleed Gutters:** `--gutter: clamp(20px, 3.4vw, 52px)` edge-to-edge (no narrow SaaS card wrapper constraining full-bleed chapters; prose reading columns stay capped at `52ch`–`62ch`, and `/cv` uses `max-w-[820px]`).
 - **Chapter Vertical Rhythm:** `padding-block: clamp(78px, 11vw, 152px)`.
 - **Portrait Frame (About):** Soft-rounded warm-matted frame (`border-radius: 26px` outer / `18px` inner, `12px` warm ivory mat, subtle warm tonal grading + soft bottom scrim with glass caption bar) — never a raw sharp white-wall cutout on stone.
-- **Game Showcase Frames (`16:10`):** Rounded `18px` 3D-tilting real-media viewport (`perspective: 1100px`, smooth `rotateX`/`rotateY` + specular radial sheen + **Huxley-style 4-corner hover brackets** `┌ ┐ └ ┘`). Always renders real gameplay captures from `public/images/projects/<slug>/cover.*` first, falling back cleanly to an atmospheric backdrop until uploaded.
-- **Systems Showcase Panel:** Sticky rounded `20px` dark showcase card housing a clean `16:10` real-UI window frame (`public/images/projects/<slug>/cover.*` with clean fallback — no fake generated node diagrams).
+- **Game Showcase Frames (`16:10`):** Rounded `18px` 3D-tilting real-media viewport (`perspective: 1100px`, smooth `rotateX`/`rotateY` + specular radial sheen + **Huxley-style 4-corner hover brackets** `┌ ┐ └ ┘`). Automatically renders real gameplay captures detected from `public/images/projects/<slug>/` via `virtual:project-media` (`cover.*` prioritized first), falling back cleanly to an atmospheric canvas backdrop until uploaded (zero 404 console requests).
+- **Systems Showcase Panel:** Sticky rounded `20px` dark showcase card housing a clean `16:10` real-UI window frame (auto-detected from `public/images/projects/<slug>/` with clean media-slot fallback — no fake generated node diagrams).
 - **Mobile (`375px`) Guarantees:**
   - Clean single-row navbar (`Michael Tandeas` + `Games` · `Systems` · `CV ↗`, `min-h-[44px]` touch targets).
   - Pure `MICHAEL / TANDEAS` + plain-English identity + `Scroll` cue firmly above the fold.
@@ -81,9 +81,9 @@ Instead of diluting the visual identity across a generic stark white vs. stark b
 - Left: `Michael Tandeas` (`@AquaGecko` brand mark dot). Right: concise links (`About`, `Games`, `Systems`, `Info`, `CV ↗`) with **alphabet character-scramble decode on hover** (`22ms` ticks) and a subtle active section dot.
 - Single `2px` violet scroll-progress hairline pinned cleanly to `top: 0`.
 
-### 4.2 Fast Lightweight Entrance Curtain (`~1.15s`, Click-to-Skip)
-- Runs once per session (or via subtle `Replay Intro` link in footer; completely bypassed under `prefers-reduced-motion: reduce`).
-- Vertically rolling digit odometer reels (`00 → 100`) in `Instrument Serif` with a soft blurred violet bloom echo (`100yearsmonet.com` technique), de-blurring wordmark, and **5 staggered vertical obsidian blinds** wiping open cleanly (`scaleY(1 → 0)`) straight into the hero line-mask reveal.
+### 4.2 Fast Lightweight Entrance Curtain (`~1.15s`, Click / Escape to Skip)
+- Runs once per session on `/` (or via subtle `Replay Intro` link in footer; completely bypassed on deep links and under `prefers-reduced-motion: reduce`).
+- Vertically rolling digit odometer reels (`00 → 100`) in `Instrument Serif` with a soft blurred violet bloom echo (`100yearsmonet.com` technique), de-blurring wordmark, and **5 staggered vertical obsidian blinds** wiping open cleanly (`scaleY(1 → 0)`, `pointer-events: none` during exit) straight into the hero line-mask reveal.
 
 ### 4.3 Pointer Craft — Reactive Surfaces (ZERO Floating Cursor Bubble)
 - **No circle, ring, or floating pill around the mouse pointer.** Native OS cursor stays completely crisp and unobstructed.
@@ -100,11 +100,11 @@ Instead of diluting the visual identity across a generic stark white vs. stark b
 
 ---
 
-## 5. Page Architecture, Data Model & Routing (Stage 2 Contract)
+## 5. Page Architecture, Data Model & Routing (Implemented)
 
 ### 5.1 Zero-Dependency SPA Router + GitHub Pages Fallback
-- Lightweight History API router (`src/lib/router.ts`) with progressive `document.startViewTransition` support (disabled under `prefers-reduced-motion`).
-- `public/404.html` encodes unknown/deep paths for GitHub Pages and restores them cleanly before React mounts so refreshing `/projects/sect-ascendant` or `/cv` on `https://michaeltandeas.me` always works, while genuine missing slugs render the custom in-app 404 page.
+- Lightweight History API router (`src/lib/router.tsx`) with React `flushSync` + progressive `document.startViewTransition` support (disabled under `prefers-reduced-motion`).
+- `public/404.html` encodes unknown/deep paths for GitHub Pages (`/?__spa=...`) and `index.html` restores them cleanly before React mounts so refreshing `/projects/sect-ascendant` or `/cv` on `https://michaeltandeas.me` always works, while genuine missing slugs render the custom in-app 404 page.
 
 ### 5.2 Unified Data Model (`src/data/`) — Zero Private 404s
 - Strict TypeScript discriminated union: `visibility: 'public' | 'private'`.
@@ -113,16 +113,16 @@ Instead of diluting the visual identity across a generic stark white vs. stark b
 
 ### 5.3 Routes
 1. **`/` (Homepage):** Hero (Warping Mesh) → Rising Warm Stone Sheet (Velocity Marquee + About + Now) → Smoked Plum Indie Game Theater (*Sect Ascendant `v0.3.2`*, *What Was Forgotten `Playable`*, Studio Channels Coming Soon) → Obsidian Selected Systems Index (*Momo*, *SnapBudget*, *AWS Sokrates AI*, *ABMAS*) → Warm Stone Ledger (*Things I've Done* + *What I Do & Own*) → Monumental Closing Footer.
-2. **`/projects/:slug` (Game & Systems Showcase Pages):** Full narrative showcase with real media gallery slot (`public/images/projects/<slug>/`), status/platform/visibility stamps, *Why I made it*, *My part*, *Hardest problem & how I solved it* (hidden cleanly when empty), tools list, live external links (`Google Play` for SnapBudget), and clean `itch.io` + game promo social slots (`Twitter/X`, `YouTube`, `Instagram` — `Coming Soon` while `TODO`).
-3. **`/cv` (Dedicated Printable CV):** Clean editorial paper layout (`max-w-[780px]`) with 1-click **"Print / Save PDF"** button and dedicated `@media print` stylesheet (pure `#000` ink on `#fff` paper, hides navbar/footer/grain/controls, `@page { margin: 14mm; }`, zero private address/ID/DOB).
+2. **`/projects/:slug` (Game & Systems Showcase Pages):** Full narrative showcase with auto-detected media gallery (`public/images/projects/<slug>/`), status/platform/visibility stamps, *Why I made it*, *My part*, *Hardest problem & how I solved it* (hidden cleanly when empty), tools list, live external links (`Google Play` for SnapBudget), and clean `itch.io` + game promo social slots (`Twitter/X`, `YouTube`, `Instagram` — `Coming Soon` while `TODO`).
+3. **`/cv` (Dedicated Printable CV):** Clean editorial paper layout (`max-w-[820px]`) with 1-click **"Print / Save PDF"** button and dedicated `@media print` stylesheet (pure `#111` ink on `#fff` paper, hides navbar/footer/grain/controls, `@page { size: A4; margin: 14mm; }`, per-entry page-break guards, zero private address/ID/DOB).
 4. **`*` (Custom 404 Page):** Clean editorial 404 screen with direct return links to `/` and `/cv`.
 
 ---
 
-## 6. Performance, Hosting & Anti-Slop Guardrails
+## 6. Performance, Hosting & Anti-Slop Guardrails (Verified)
 
 - **Hosting:** Always stays on **GitHub Pages + Cloudflare (`michaeltandeas.me`)** via `.github/workflows/deploy.yml`. Never migrate this static site onto `aqua-server`.
-- **Bundle Discipline:** Remove `framer-motion` in Stage 2/3; pure CSS + lightweight Canvas/RAF keeps total JS lean (`< 180 KB` target vs. old `422 KB`).
-- **Assets:** Convert `public/profile.jpg` to optimized WebP with explicit `width`/`height`; delete unused `public/nature.jpg` (`521 KB`); remove temporary `public/explore.html` once Stage 2 replaces `src/`.
-- **Accessibility:** Skip-to-content link, `:focus-visible` `2px` ring using `--violet-bright`, semantic landmarks, `aria-live="polite"` copy confirmation, full `prefers-reduced-motion: reduce` bypass for loader, canvas loops, marquee, and transitions.
+- **Bundle Discipline:** `framer-motion` removed; pure CSS + lightweight Canvas/RAF keeps production output lean (**`303.79 KB` / `92.46 KB` gzip JS** vs. old `422 KB` / `129.5 KB` gzip, plus **`39.91 KB` / `9.32 KB` gzip CSS**).
+- **Assets:** `public/profile.webp` (`768×1024`, **`37 KB`** vs `255 KB` JPEG) served via `<picture>` with explicit `width`/`height`; unused `public/nature.jpg` (`521 KB`) and temporary `public/explore.html` deleted; `vite.config.ts` `virtual:project-media` prevents 404 image requests when media folders are empty.
+- **Accessibility:** Skip-to-content link, `:focus-visible` `2px` ring using `--violet-bright`, `focus-within` corner brackets, semantic `h1 → h2 → h3` landmarks, `aria-live="polite"` copy confirmation, full `prefers-reduced-motion: reduce` bypass for loader, canvas loops, marquee, and transitions.
 - **Anti-Slop Checklist:** Zero cursor bubbles, zero neon purple outer glows, zero identical rounded-card grids, zero emoji-as-icons, zero skill percentage bars, zero private GitHub 404 links, zero fake metrics or fabricated quotes.

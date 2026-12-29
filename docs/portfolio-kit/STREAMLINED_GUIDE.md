@@ -1,5 +1,7 @@
 # Streamlined Portfolio Rebuild Guide (3 Stages)
 
+> **Status:** Stages 1–3 complete and live on `main` at `https://michaeltandeas.me`. Remaining `TODO` items (game screenshots, `itch.io`/promo links, ABMAS live URL) are tracked in [`CONTENT.md`](../../CONTENT.md) and [`README.md`](../../README.md).
+
 This is an upgraded, leaner version of Claude's 7-stage kit (preserved in `claude-reference/` for reference).
 Open `/home/aqua/Projects/AquaGecko-M.github.io` directly in Antigravity so the portfolio's `AGENTS.md` loads cleanly.
 
