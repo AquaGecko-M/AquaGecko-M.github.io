@@ -59,7 +59,7 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     buildNote:
       'Direct APK hosted on aqua-server · Bundles offline Whisper-Base + MeloTTS Mandarin speech models.',
     mediaCaptions: {
-      'gameplay.mp4': 'Live Boss Combat — Bamboo Mist Valley (D10)',
+      'gameplay.mp4': 'Live Gameplay — Dao Chant & Multi-Realm Bosses',
       'cover.webp': 'Active Boss Combat — Bagua Seal & Squad Skills',
       '01-courtyard.webp': 'Living Sect Courtyard — Pavilions & Disciples',
       '02-boss-phase2.webp': 'Boss Phase 2 — Azure-Mist Fury',
@@ -118,7 +118,7 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     ],
     buildNote: '~25–30 min playtime · 5 endings · Headphones recommended, go in blind.',
     mediaCaptions: {
-      'gameplay.mp4': 'Live Exploration — Night Park & Streetlight',
+      'gameplay.mp4': 'Atmospheric Preview — Rooms, Senses & Encounters',
       'cover.webp': 'Title Screen — Into the Woods',
       '01-night-park.webp': 'Night Park — Streetlight & Fountain',
       '02-living-room.webp': 'Opening Scene — Living Room at Night',
