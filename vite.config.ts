@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -5,6 +6,10 @@ import react from '@vitejs/plugin-react';
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
 const VIDEO_EXTS = new Set(['.mp4', '.webm']);
+
+function fileVersionHash(filePath: string): string {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').slice(0, 8);
+}
 
 interface ProjectMediaBundle {
   images: string[];
@@ -30,7 +35,10 @@ function scanProjectMedia(rootDir: string): Record<string, ProjectMediaBundle> {
         if (aCover !== bCover) return aCover - bCover;
         return a.localeCompare(b);
       })
-      .map((name) => `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(name)}`);
+      .map((name) => {
+        const hash = fileVersionHash(path.join(slugDir, name));
+        return `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(name)}?v=${hash}`;
+      });
 
     const videos = entries
       .filter((f) => VIDEO_EXTS.has(path.extname(f.name).toLowerCase()))
@@ -47,7 +55,7 @@ function scanProjectMedia(rootDir: string): Record<string, ProjectMediaBundle> {
         images,
         ...(videos[0]
           ? {
-              video: `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(videos[0])}`,
+              video: `/images/projects/${encodeURIComponent(entry.name)}/${encodeURIComponent(videos[0])}?v=${fileVersionHash(path.join(slugDir, videos[0]))}`,
             }
           : {}),
       };

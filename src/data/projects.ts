@@ -15,7 +15,8 @@ export function getProjectCover(slug: string): string | undefined {
 }
 
 export function getMediaCaption(project: ShowcaseProject, src: string, fallback: string): string {
-  const filename = decodeURIComponent(src.split('/').pop() ?? '');
+  const cleanSrc = src.split('?')[0] ?? src;
+  const filename = decodeURIComponent(cleanSrc.split('/').pop() ?? '');
   return project.mediaCaptions?.[filename] ?? fallback;
 }
 
