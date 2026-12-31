@@ -40,12 +40,16 @@ export const NOW_ITEMS: NowItem[] = [
 ];
 
 export const STUDIO_CHANNELS = {
-  note: 'Dedicated indie game channels coming soon — studio identity currently prototyping.',
+  name: 'AquaGecko Studio',
+  handle: '@AquaGeckoStudio',
+  email: 'aquageckostudio@gmail.com',
+  note: 'Follow devlogs, trailers, and gameplay clips under AquaGecko Studio.',
   itch: null as string | null,
-  x: null as string | null,
-  youtube: null as string | null,
-  instagram: null as string | null,
-};
+  youtube: 'https://www.youtube.com/@AquaGeckoStudio',
+  x: 'https://x.com/aquageckostudio',
+  instagram: 'https://www.instagram.com/aquageckostudio/',
+  tiktok: 'https://www.tiktok.com/@aquagecko.studio',
+} as const;
 
 export const INVOLVEMENT: InvolvementItem[] = [
   {

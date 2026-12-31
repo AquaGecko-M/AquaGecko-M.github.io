@@ -24,12 +24,14 @@
 
 ---
 
-## Dedicated Indie Game Channels (Brand Still Prototyping)
-- **Working Studio Name Prototypes:** `AGECKO Studio` / `AQUATANG Studio` / `AGTAN Production` *(TBD — keep subtle "Game Channels Coming Soon" slot until finalized)*
+## Dedicated Indie Game Channels — AquaGecko Studio
+- **Studio Name:** `AquaGecko Studio`
+- **Studio Email:** `aquageckostudio@gmail.com`
+- **YouTube:** `https://www.youtube.com/@AquaGeckoStudio`
+- **Twitter / X:** `https://x.com/aquageckostudio`
+- **Instagram:** `https://www.instagram.com/aquageckostudio/`
+- **TikTok:** `https://www.tiktok.com/@aquagecko.studio`
 - **itch.io:** `TODO`
-- **Twitter / X:** `TODO`
-- **YouTube:** `TODO`
-- **Instagram:** `TODO`
 
 ---
 
@@ -48,7 +50,7 @@
 - **Tools:** Godot 4.8, Sherpa-ONNX (offline Mandarin STT/TTS), Python tooling, Android export
 - **Links:**
   - Direct Download (Android APK `v0.3.2`, 387 MB): `https://games.michaeltandeas.me/files/sect-ascendant/SectAscendant-v0.3.2-Android.apk`
-  - Devlog / Promo (itch.io / YouTube / X / IG): `TODO`
+  - Devlog / Promo (AquaGecko Studio): YouTube (`https://www.youtube.com/@AquaGeckoStudio`), X (`https://x.com/aquageckostudio`), Instagram (`https://www.instagram.com/aquageckostudio/`), TikTok (`https://www.tiktok.com/@aquagecko.studio`), itch.io (`TODO`)
 - **Screenshots & Gameplay Clip:** Populated in `public/images/projects/sect-ascendant/` (`gameplay.mp4`, `cover.webp`, `01-courtyard.webp`, `02-boss-phase2.webp`, `03-realm-map.webp`, `04-codex-bestiary.webp`)
 
 ### 2. What Was Forgotten
@@ -65,7 +67,7 @@
 - **Links:**
   - Direct Download (Windows `.zip` `v1.0`, 7.3 MB): `https://games.michaeltandeas.me/files/what-was-forgotten/WhatWasForgotten-v1.0-Windows.zip`
   - Direct Download (Android APK `v1.0`, 20.6 MB): `https://games.michaeltandeas.me/files/what-was-forgotten/WhatWasForgotten-v1.0-Android.apk`
-  - Trailer / Promo (itch.io / YouTube / X / IG): `TODO`
+  - Trailer / Promo (AquaGecko Studio): YouTube (`https://www.youtube.com/@AquaGeckoStudio`), X (`https://x.com/aquageckostudio`), Instagram (`https://www.instagram.com/aquageckostudio/`), TikTok (`https://www.tiktok.com/@aquagecko.studio`), itch.io (`TODO`)
 - **Screenshots & Gameplay Clip:** Populated in `public/images/projects/what-was-forgotten/` (`gameplay.mp4`, `cover.webp`, `01-night-park.webp`, `02-living-room.webp`, `03-night-street.webp`)
 
 ---

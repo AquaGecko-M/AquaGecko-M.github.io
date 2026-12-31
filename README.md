@@ -35,10 +35,10 @@ npm run preview   # preview production build locally
 ## Game Builds Hosting (`games.michaeltandeas.me`)
 Playable builds (`SectAscendant-v0.3.2-Android.apk`, `WhatWasForgotten-v1.0-Windows.zip`, `WhatWasForgotten-v1.0-Android.apk`) are served directly from `aqua-server` (`games-cdn` nginx container behind Cloudflare Named Tunnel at `https://games.michaeltandeas.me/files/...`) while keeping the static portfolio hub on GitHub Pages for 99.99% uptime.
 
-## Adding Pending External Links (`itch.io`, Game Socials, ABMAS Live URL)
+## Adding Pending External Links (`itch.io`, ABMAS Live URL)
 Update both `CONTENT.md` (source of truth) and the corresponding data files:
-- `src/data/projects.ts` — `promoChannels` (`itch`, `youtube`, `x`, `instagram`) for games, and `liveUrl` / `liveLabel` for ABMAS once launched.
-- `src/data/profile.ts` — `STUDIO_CHANNELS` once the indie studio name and promo accounts are finalized.
+- `src/data/profile.ts` — `STUDIO_CHANNELS` (`AquaGecko Studio` YouTube, X, Instagram, and TikTok are live; add `itch` once published).
+- `src/data/projects.ts` — `promoChannels` inherit from `STUDIO_CHANNELS`; add `liveUrl` / `liveLabel` for ABMAS once launched.
 
 ## Project Documentation
 - [DESIGN.md](DESIGN.md) — Locked **Nocturne Editorial Folio** visual, typography, spacing, and motion system.

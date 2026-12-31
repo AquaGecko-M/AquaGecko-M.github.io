@@ -16,6 +16,13 @@ import { GameMediaFrame } from '../components/GameMediaFrame';
 import { ScrambleText } from '../components/ScrambleText';
 import { SystemVisualStage } from '../components/SystemVisualStage';
 import { Magnetic } from '../components/Magnetic';
+import {
+  InstagramIcon,
+  ItchIcon,
+  TiktokIcon,
+  XIcon,
+  YoutubeIcon,
+} from '../components/Icons';
 import { useAmbientAudio } from '../lib/audio';
 
 const MANIFESTO_SEGMENTS: Array<{ text: string; em?: boolean }> = [
@@ -323,6 +330,21 @@ export const HomePage: React.FC = () => {
   };
 
   const activeSystem = SYSTEMS[activeSystemIdx] ?? SYSTEMS[0];
+  const studioLinks = [
+    STUDIO_CHANNELS.youtube
+      ? { label: 'YouTube', href: STUDIO_CHANNELS.youtube, Icon: YoutubeIcon }
+      : null,
+    STUDIO_CHANNELS.x ? { label: 'X', href: STUDIO_CHANNELS.x, Icon: XIcon } : null,
+    STUDIO_CHANNELS.instagram
+      ? { label: 'Instagram', href: STUDIO_CHANNELS.instagram, Icon: InstagramIcon }
+      : null,
+    STUDIO_CHANNELS.tiktok
+      ? { label: 'TikTok', href: STUDIO_CHANNELS.tiktok, Icon: TiktokIcon }
+      : null,
+    STUDIO_CHANNELS.itch
+      ? { label: 'itch.io', href: STUDIO_CHANNELS.itch, Icon: ItchIcon }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <>
@@ -697,11 +719,53 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div
-          className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t pt-6 font-mono text-xs text-muted-dark sm:mt-24"
+          className="mt-16 flex flex-col gap-5 border-t pt-8 sm:mt-24 lg:flex-row lg:items-center lg:justify-between"
           style={{ borderColor: 'var(--line-dark)' }}
         >
-          <span>{STUDIO_CHANNELS.note}</span>
-          <span>Direct Builds Live · itch.io &amp; Devlog Socials Next</span>
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/images/aquagecko-emblem.webp"
+              alt=""
+              width={40}
+              height={40}
+              loading="lazy"
+              decoding="async"
+              className="h-10 w-10 shrink-0 rounded-full border border-violet-bright/25 bg-[#090710] object-cover"
+            />
+            <div>
+              <div className="font-mono text-xs uppercase tracking-[0.08em] text-violet-bright">
+                {STUDIO_CHANNELS.name}
+              </div>
+              <p className="m-0 mt-0.5 text-sm text-muted-dark">{STUDIO_CHANNELS.note}</p>
+            </div>
+          </div>
+
+          <nav
+            aria-label="AquaGecko Studio channels"
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            {studioLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-bone/15 bg-obsidian/55 px-4 py-2 font-mono text-xs text-bone transition-colors hover:border-violet-bright hover:text-violet-bright"
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{label}</span>
+                <span aria-hidden="true" className="opacity-65">
+                  ↗
+                </span>
+              </a>
+            ))}
+            {!STUDIO_CHANNELS.itch && (
+              <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-bone/10 px-3.5 py-2 font-mono text-xs text-muted-dark">
+                <ItchIcon className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                <span>itch.io · Soon</span>
+              </span>
+            )}
+          </nav>
         </div>
       </section>
 

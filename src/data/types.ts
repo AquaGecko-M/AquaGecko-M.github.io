@@ -7,6 +7,7 @@ export interface PromoChannels {
   youtube?: string | null;
   x?: string | null;
   instagram?: string | null;
+  tiktok?: string | null;
 }
 
 export interface GameBuild {

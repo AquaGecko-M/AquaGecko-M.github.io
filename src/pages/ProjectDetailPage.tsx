@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, ArrowUpRight, Download, Layers, Lock, Wrench } from 'lucide-react';
+import { STUDIO_CHANNELS } from '../data/profile';
 import {
   getAdjacentProjects,
   getMediaCaption,
@@ -9,6 +10,13 @@ import {
 } from '../data/projects';
 import { Link } from '../lib/router';
 import { GameMediaFrame } from '../components/GameMediaFrame';
+import {
+  InstagramIcon,
+  ItchIcon,
+  TiktokIcon,
+  XIcon,
+  YoutubeIcon,
+} from '../components/Icons';
 import { SystemVisualStage } from '../components/SystemVisualStage';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -27,6 +35,23 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug }) =>
   const isGame = project.kind === 'game';
   const coverSrc = getProjectCover(project.slug);
   const mediaList = getProjectMedia(project.slug);
+  const studioLinks = [
+    project.promoChannels?.youtube
+      ? { label: 'YouTube', href: project.promoChannels.youtube, Icon: YoutubeIcon }
+      : null,
+    project.promoChannels?.x
+      ? { label: 'X', href: project.promoChannels.x, Icon: XIcon }
+      : null,
+    project.promoChannels?.instagram
+      ? { label: 'Instagram', href: project.promoChannels.instagram, Icon: InstagramIcon }
+      : null,
+    project.promoChannels?.tiktok
+      ? { label: 'TikTok', href: project.promoChannels.tiktok, Icon: TiktokIcon }
+      : null,
+    project.promoChannels?.itch
+      ? { label: 'itch.io', href: project.promoChannels.itch, Icon: ItchIcon }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <article className="relative z-[12]">
@@ -354,6 +379,48 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug }) =>
                       </a>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {isGame && studioLinks.length > 0 && (
+                <div className="rounded-2xl border border-ink/12 bg-[#f5f0e6] p-6">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <img
+                      src="/images/aquagecko-emblem.webp"
+                      alt=""
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-7 w-7 shrink-0 rounded-full border border-ink/15 bg-[#090710] object-cover"
+                    />
+                    <h2 className="m-0 font-mono text-xs font-normal uppercase tracking-[0.08em] text-violet-deep">
+                      {STUDIO_CHANNELS.name}
+                    </h2>
+                  </div>
+                  <p className="m-0 mb-4 text-sm leading-relaxed text-muted-stone">
+                    Devlogs, gameplay clips, and release updates.
+                  </p>
+                  <nav
+                    aria-label="AquaGecko Studio channels"
+                    className="grid grid-cols-2 gap-2 font-mono text-xs"
+                  >
+                    {studioLinks.map(({ label, href, Icon }) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-ink/15 bg-stone px-3.5 py-2 text-ink transition-colors hover:border-violet-deep hover:text-violet-deep"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                          <span>{label}</span>
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                      </a>
+                    ))}
+                  </nav>
                 </div>
               )}
 

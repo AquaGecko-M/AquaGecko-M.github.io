@@ -1,4 +1,5 @@
 import { PROJECT_MEDIA } from 'virtual:project-media';
+import { STUDIO_CHANNELS } from './profile';
 import type { ShowcaseProject } from './types';
 
 export function getProjectMedia(slug: string): string[] {
@@ -66,10 +67,11 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       '04-codex-bestiary.webp': 'Scripture Codex — Secret Realm Bestiary',
     },
     promoChannels: {
-      itch: null,
-      youtube: null,
-      x: null,
-      instagram: null,
+      itch: STUDIO_CHANNELS.itch,
+      youtube: STUDIO_CHANNELS.youtube,
+      x: STUDIO_CHANNELS.x,
+      instagram: STUDIO_CHANNELS.instagram,
+      tiktok: STUDIO_CHANNELS.tiktok,
     },
   },
   {
@@ -123,10 +125,11 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
       '03-night-street.webp': 'Outside the House — Quiet Road',
     },
     promoChannels: {
-      itch: null,
-      youtube: null,
-      x: null,
-      instagram: null,
+      itch: STUDIO_CHANNELS.itch,
+      youtube: STUDIO_CHANNELS.youtube,
+      x: STUDIO_CHANNELS.x,
+      instagram: STUDIO_CHANNELS.instagram,
+      tiktok: STUDIO_CHANNELS.tiktok,
     },
   },
   {
