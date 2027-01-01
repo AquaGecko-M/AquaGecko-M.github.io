@@ -1105,6 +1105,9 @@ dialog.media-lightbox::backdrop {
 .game-stage-aura--wwf::before {
   background: radial-gradient(circle at 65% 45%, rgba(245, 194, 107, 0.2), rgba(124, 58, 237, 0.16) 55%, transparent 78%);
 }
+.game-stage-aura--mahjong::before {
+  background: radial-gradient(circle at 42% 48%, rgba(110, 242, 184, 0.22), rgba(245, 194, 107, 0.16) 52%, transparent 78%);
+}
 .game-stage-aura > * { position: relative; z-index: 1; }
 
 .game-watermark {

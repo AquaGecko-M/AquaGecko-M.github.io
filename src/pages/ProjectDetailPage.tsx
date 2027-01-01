@@ -353,6 +353,26 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug }) =>
                 </ul>
               </div>
 
+              {isGame && project.liveUrl && (
+                <div className="rounded-2xl border border-ink/12 bg-[#f5f0e6] p-6">
+                  <h2 className="m-0 mb-2 font-mono text-xs font-normal uppercase tracking-[0.08em] text-violet-deep">
+                    Play Live
+                  </h2>
+                  <p className="m-0 mb-4 text-sm leading-relaxed text-muted-stone">
+                    Runs directly in desktop and mobile browsers — zero download or sign-up.
+                  </p>
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-dark-on-stone w-full justify-between"
+                  >
+                    <span>{project.liveLabel ?? 'Play in Browser'}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+
               {project.builds && project.builds.length > 0 && (
                 <div className="rounded-2xl border border-ink/12 bg-[#f5f0e6] p-6">
                   <h2 className="m-0 mb-2 font-mono text-xs font-normal uppercase tracking-[0.08em] text-violet-deep">

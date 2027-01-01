@@ -212,7 +212,11 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
         : 'var(--muted-dark)';
 
   const auraClass =
-    project.canvasTheme === 'wwf' ? 'game-stage-aura--wwf' : 'game-stage-aura--sect';
+    project.canvasTheme === 'wwf'
+      ? 'game-stage-aura--wwf'
+      : project.canvasTheme === 'mahjong'
+        ? 'game-stage-aura--mahjong'
+        : 'game-stage-aura--sect';
 
   return (
     <div ref={stageRef} className="space-y-3">
@@ -351,6 +355,7 @@ export const GameMediaFrame: React.FC<GameMediaFrameProps> = ({
                     alt=""
                     width={180}
                     height={112}
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
                   />

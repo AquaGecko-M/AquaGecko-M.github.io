@@ -70,6 +70,22 @@
   - Trailer / Promo (AquaGecko Studio): YouTube (`https://www.youtube.com/@AquaGeckoStudio`), X (`https://x.com/aquageckostudio`), Instagram (`https://www.instagram.com/aquageckostudio/`), TikTok (`https://www.tiktok.com/@aquagecko.studio`), itch.io (`TODO`)
 - **Screenshots & Gameplay Clip:** Populated in `public/images/projects/what-was-forgotten/` (`gameplay.mp4`, `cover.webp`, `01-night-park.webp`, `02-living-room.webp`, `03-night-street.webp`)
 
+### 3. Shui Mahjong
+- **Slug:** `shui-mahjong`
+- **Category:** Indie Game · Browser Multiplayer
+- **Status:** Playable in Browser (Live)
+- **Platforms:** Desktop & Mobile Browser (Simple 2D & 3D WebGL2)
+- **Source Visibility:** Private (DO NOT link GitHub repo — link live browser game instead)
+- **What it is (one sentence):** A lightweight 4-player casual 13-tile parlor Mahjong game (144 tiles) playable directly in desktop and mobile browsers — featuring real-time room codes, smart AI bots, table chat, and an instant Simple 2D / cel-shaded 3D Parlor toggle.
+- **Why I made it:** Wanted a fast, zero-install Mahjong table you can open with a 4-letter room code on any phone or laptop — complete with authentic wall-break & dice-roll rituals, physical tile clicks, and smart bots that fill open seats automatically.
+- **My part:** Solo hobbyist creator — parlor rules & UX direction, dual 2D/3D visual art direction (Three.js WebGL2 themes & custom vector tiles), procedural Web Audio tile acoustics, and self-hosted Docker + Cloudflare Tunnel deployment (AI-assisted implementation).
+- **Hardest problem & how I solved it:** Keeping server-authoritative 4-player multiplayer, zero-leak per-seat hand sanitization, and a full 144-tile 3D parlor lightweight enough to run inside a 150 MB Docker container on an 8GB home server — solved by offloading Three.js WebGL2 rendering and zero-asset Web Audio DSP 100% to each player's browser GPU while a single-port Fastify + WebSocket server runs cleanly behind a Cloudflare Named Tunnel.
+- **Tools:** React 19 + TypeScript, Three.js (WebGL2 3D), Fastify + WebSocket, Web Audio DSP, Docker + Cloudflare Tunnel
+- **Links:**
+  - Play Live in Browser: `https://mahjong.michaeltandeas.me`
+  - Devlog / Promo (AquaGecko Studio): YouTube (`https://www.youtube.com/@AquaGeckoStudio`), X (`https://x.com/aquageckostudio`), Instagram (`https://www.instagram.com/aquageckostudio/`), TikTok (`https://www.tiktok.com/@aquagecko.studio`), itch.io (`TODO`)
+- **Screenshots & Gameplay Clip:** Populated in `public/images/projects/shui-mahjong/` (`gameplay.mp4`, `cover.webp`, `01-opening-swirl.webp`, `02-sapphire-parlor.webp`, `03-crimson-parlor.webp`, `04-simple-2d.webp`)
+
 ---
 
 ## Featured Systems, AI & Software Projects

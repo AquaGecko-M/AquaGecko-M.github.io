@@ -47,7 +47,7 @@ interface BaseProject {
   promoChannels?: PromoChannels;
   mediaCaptions?: Record<string, string>;
   systemSpecs?: SystemSpecRow[];
-  canvasTheme?: 'sect' | 'wwf';
+  canvasTheme?: 'sect' | 'wwf' | 'mahjong';
 }
 
 export type ShowcaseProject = BaseProject & SourceAccess;

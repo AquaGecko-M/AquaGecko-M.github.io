@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import {
   CRAFT_GROUPS,
   EDUCATION,
@@ -35,6 +35,7 @@ const MANIFESTO_SEGMENTS: Array<{ text: string; em?: boolean }> = [
 ];
 
 const MARQUEE_ITEMS = [
+  'Shui Mahjong · Play in Browser',
   'Sect Ascendant v0.3.2 · Playable',
   'Offline Mandarin RPG',
   'What Was Forgotten v1.0 · Playable',
@@ -181,6 +182,7 @@ export const HomePage: React.FC = () => {
   const [gameTabs, setGameTabs] = useState<Record<string, GameTabKey>>({
     'sect-ascendant': 'overview',
     'what-was-forgotten': 'overview',
+    'shui-mahjong': 'overview',
   });
   const [activeSystemIdx, setActiveSystemIdx] = useState(0);
   const { playUiTick } = useAmbientAudio();
@@ -389,9 +391,9 @@ export const HomePage: React.FC = () => {
                     aria-hidden="true"
                   />
                   <span>
-                    Playable Now: <b>2 Indie Games</b>
+                    Playable Now: <b>3 Indie Games</b>
                   </span>
-                  <span className="tag">Download ↓</span>
+                  <span className="tag">Play &amp; Download ↓</span>
                 </Link>
               </Magnetic>
 
@@ -578,9 +580,9 @@ export const HomePage: React.FC = () => {
             </span>
           </h2>
           <div className="max-w-[38ch] font-mono text-xs leading-[1.65] text-muted-dark sm:text-right">
-            Real in-engine gameplay &amp; playable builds.
+            Real in-engine gameplay, live browser play &amp; downloadable builds.
             <br />
-            Direct downloads hosted on games.michaeltandeas.me · Private source
+            Play Shui Mahjong online or grab direct builds · Private source
           </div>
         </div>
 
@@ -600,7 +602,12 @@ export const HomePage: React.FC = () => {
                 style={{ borderColor: 'var(--line-dark)' }}
               >
                 <span className="game-watermark" aria-hidden="true">
-                  {game.index} / {game.slug === 'sect-ascendant' ? 'SECT' : 'FORGOTTEN'}
+                  {game.index} /{' '}
+                  {game.slug === 'sect-ascendant'
+                    ? 'SECT'
+                    : game.slug === 'what-was-forgotten'
+                      ? 'FORGOTTEN'
+                      : 'MAHJONG'}
                 </span>
 
                 <div
@@ -678,8 +685,27 @@ export const HomePage: React.FC = () => {
                     ))}
                   </div>
 
-                  {/* Ethiack-Style Split Tactile Download Buttons + Showcase Link */}
+                  {/* Ethiack-Style Split Tactile Play / Download Buttons + Showcase Link */}
                   <div className="flex flex-wrap items-center gap-3">
+                    {game.liveUrl && (
+                      <Magnetic strength={0.18}>
+                        <a
+                          href={game.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-split"
+                        >
+                          <span className="btn-split__text">
+                            <span>{game.liveLabel ?? 'Play in Browser'}</span>
+                            <span className="font-mono text-[11px] opacity-70">(Live)</span>
+                          </span>
+                          <span className="btn-split__cap" aria-hidden="true">
+                            <ArrowUpRight className="h-4 w-4" />
+                          </span>
+                        </a>
+                      </Magnetic>
+                    )}
+
                     {game.builds?.map((b) =>
                       b.primary ? (
                         <Magnetic key={b.url} strength={0.18}>

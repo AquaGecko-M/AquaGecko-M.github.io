@@ -134,6 +134,53 @@ export const ALL_PROJECTS: ShowcaseProject[] = [
     },
   },
   {
+    slug: 'shui-mahjong',
+    index: '03',
+    kind: 'game',
+    title: 'Shui Mahjong',
+    category: 'Indie Game · Browser Multiplayer',
+    status: 'Playable in Browser',
+    statusTone: 'live',
+    platforms: 'Desktop & Mobile Browser (2D & 3D WebGL2)',
+    visibility: 'private',
+    oneLiner:
+      'A lightweight 4-player casual 13-tile parlor Mahjong game (144 tiles) playable directly in desktop and mobile browsers — featuring real-time room codes, smart AI bots, table chat, and an instant Simple 2D / cel-shaded 3D Parlor toggle.',
+    whyMade:
+      'Wanted a fast, zero-install Mahjong table you can open with a 4-letter room code on any phone or laptop — complete with authentic wall-break & dice-roll rituals, physical tile clicks, and smart bots that fill open seats automatically.',
+    myPart:
+      'Solo hobbyist creator — parlor rules & UX direction, dual 2D/3D visual art direction (Three.js WebGL2 themes & custom vector tiles), procedural Web Audio tile acoustics, and self-hosted Docker + Cloudflare Tunnel deployment (AI-assisted implementation).',
+    hardestProblem:
+      'Keeping server-authoritative 4-player multiplayer, zero-leak per-seat hand sanitization, and a full 144-tile 3D parlor lightweight enough to run inside a 150 MB Docker container on an 8GB home server — solved by offloading Three.js WebGL2 rendering and zero-asset Web Audio DSP 100% to each player’s browser GPU while a single-port Fastify + WebSocket server runs cleanly behind a Cloudflare Named Tunnel.',
+    tools: [
+      'React 19 + TypeScript',
+      'Three.js (WebGL2 3D)',
+      'Fastify + WebSocket',
+      'Web Audio DSP',
+      'Docker + Cloudflare Tunnel',
+    ],
+    windowLabel: '03 / browser webgl2 · 4-player multiplayer',
+    canvasTheme: 'mahjong',
+    liveUrl: 'https://mahjong.michaeltandeas.me',
+    liveLabel: 'Play in Browser',
+    buildNote:
+      'Free in browser · No download or account · 1–4 players + smart AI bots · EN / ID',
+    mediaCaptions: {
+      'gameplay.mp4': 'Live Gameplay — 144-Tile Swirl, 3D Parlor & Themes',
+      'cover.webp': 'Imperial Emerald 3D Parlor — Active Hand & Rivers',
+      '01-opening-swirl.webp': 'Opening Ceremony — 144-Tile Physical Swirl',
+      '02-sapphire-parlor.webp': 'World Tour Sapphire — 3D Parlor Theme',
+      '03-crimson-parlor.webp': 'Grand Macau Crimson — 3D Parlor Theme',
+      '04-simple-2d.webp': 'Simple 2D Mode — Clean Vector Parlor Table',
+    },
+    promoChannels: {
+      itch: STUDIO_CHANNELS.itch,
+      youtube: STUDIO_CHANNELS.youtube,
+      x: STUDIO_CHANNELS.x,
+      instagram: STUDIO_CHANNELS.instagram,
+      tiktok: STUDIO_CHANNELS.tiktok,
+    },
+  },
+  {
     slug: 'momo',
     index: '01',
     kind: 'system',
